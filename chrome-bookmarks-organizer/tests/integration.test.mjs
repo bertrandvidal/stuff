@@ -385,3 +385,67 @@ test('a link that arrives during a sweep is picked up soon after, not 15 minutes
   await sweep('rerun'); await settle();
   assert.equal(parentOf('late'), 'gr');
 });
+
+test('recent links: each outcome is listed with where it went and what Claude saw', async () => {
+  await send({ cmd: 'clearRecent' });
+  failHost = true;
+  add({ id: 'r1', parentId: 'inbox', title: 'Event sourcing | Blog', url: 'https://blog.example/es' });
+  add({ id: 'r2', parentId: 'inbox', title: 'r2 skip-levels', url: 'https://medium.com/@x/r2' });
+  add({ id: 'r3', parentId: 'inbox', title: 'r3 musings', url: 'https://vague.example/r3' });
+  add({ id: 'r4', parentId: 'inbox', title: 'r4 flaky', url: 'https://flaky.example/r4' });
+  calls.jobs.length = 0;
+  await sweep('recent'); await settle();
+  const { recent } = await send({ cmd: 'overview' });
+  const by = (t) => recent.find((e) => e.title === t);
+
+  const filed = by('Event sourcing | Blog');
+  assert.equal(filed.outcome, 'filed');
+  assert.equal(filed.path, 'engineering/architecture');
+  assert.equal(filed.confidence, 'medium');
+  assert.equal(filed.newTitle, 'Event sourcing', 'title cleanup shown');
+  assert.equal(filed.read.source, 'plain fetch');
+  assert.deepEqual(filed.read.steps, ['plain fetch: ok']);
+  assert.ok(filed.read.fields.some(([k, v]) => k === 'Description' && /clearly explains its topic/.test(v)));
+
+  const walled = by('r2 skip-levels');
+  assert.equal(walled.read.source, 'hidden window');
+  assert.deepEqual(walled.read.steps, ['plain fetch: blocked by a bot check (HTTP 403)', 'hidden window: ok']);
+  assert.match(walled.read.text, /Skip-levels/);
+
+  const vague = by('r3 musings');
+  assert.equal(vague.outcome, 'review');
+  assert.match(vague.reason, /because/);
+
+  const failed = by('r4 flaky');
+  assert.equal(failed.outcome, 'failed');
+  assert.equal(failed.error, 'Claude took too long (over 240 s).');
+  assert.equal(failed.errorDetail, 'Claude Code took longer than 240s');
+  assert.match(failed.next, /^Attempt 1 of 3; retries on the next run/);
+  assert.equal(failed.read.source, 'plain fetch', 'what was read is kept for a failure too');
+
+  assert.ok(calls.jobs.every((j) => !('reads' in j.content)), 'the read trail is not sent to Claude');
+
+  // Filing from review by hand is listed too.
+  await send({ cmd: 'fileFromReview', id: 'r3', folderId: 'gr' }); await settle();
+  const after = (await send({ cmd: 'overview' })).recent[0];
+  assert.deepEqual([after.outcome, after.by, after.path], ['filed', 'you', 'general/reading']);
+  failHost = false;
+  await sweep('flaky ok'); await settle();
+});
+
+test('recent links: repeated pauses collapse into one entry, and the list can be cleared', async () => {
+  await send({ cmd: 'clearRecent' });
+  add({ id: 'p1', parentId: 'inbox', title: 'p1 title', url: 'https://pause.example/1' });
+  failSetup = true;
+  for (let i = 0; i < 3; i++) { await sweep('signed out'); await settle(); }
+  failSetup = false;
+  let { recent } = await send({ cmd: 'overview' });
+  assert.equal(recent.length, 1);
+  assert.equal(recent[0].outcome, 'paused');
+  assert.equal(recent[0].count, 3);
+  assert.equal(recent[0].error, 'Claude Code is too old (it lacks --strict-mcp-config). Run `claude update`.');
+  await sweep('back'); await settle();
+  await send({ cmd: 'clearRecent' });
+  ({ recent } = await send({ cmd: 'overview' }));
+  assert.deepEqual(recent, []);
+});

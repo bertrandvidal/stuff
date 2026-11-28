@@ -257,3 +257,54 @@ test('odd characters: bad entities and half emoji never break a page read', asyn
   assert.equal(wellFormed('ok \ud83d end'), 'ok � end');
   assert.deepEqual(wellFormedDeep({ a: ['x\udc00'], b: { c: 'fine 📚' }, n: 3 }), { a: ['x�'], b: { c: 'fine 📚' }, n: 3 });
 });
+
+test('describeError turns raw errors into one plain line', async () => {
+  const { describeError } = await import('../extension/lib/report.js');
+  const cases = [
+    ["Claude Code isn't signed in (Not logged in · Please run /login). Run `claude auth login`...", "Claude Code isn't signed in. Run `claude auth login` in Terminal."],
+    ['Claude usage limit reached (Claude AI usage limit reached|1764370800). Links wait...', 'Claude usage limit reached. Links wait in the inbox until it resets.'],
+    ["Claude Code couldn't reach Claude (API Error: Connection error). Links wait...", "Claude Code couldn't reach Claude. Is the Mac offline?"],
+    ["This Claude Code doesn't support --safe-mode, which keeps filing isolated...", 'Claude Code is too old (it lacks --safe-mode). Run `claude update`.'],
+    ['Claude Code CLI not found. Install it, sign in...', "Claude Code wasn't found on the Mac. Re-run install.sh."],
+    ['Native host not installed (Specified native messaging host not found.) Run mac-host/install.sh.', "The Mac bridge isn't installed. Run install.sh."],
+    ['Native host refused this extension (Access to the specified native messaging host is forbidden.)', 'The Mac bridge refused this extension. Re-run install.sh with its ID.'],
+    ['Lost the connection to the Mac bridge (Error when communicating with the native messaging host.)', 'Lost the connection to the Mac bridge.'],
+    ['Native host crashed (Native host has exited.) Check host.log.', 'Lost the connection to the Mac bridge.'],
+    ['Claude Code took longer than 240s', 'Claude took too long (over 240 s).'],
+    ['Timed out waiting for Claude Code', 'No answer from Claude Code in time.'],
+    ['Claude Code error: error_max_turns', 'Claude ran out of turns before answering.'],
+    ['Claude Code returned no decision', "Claude's answer couldn't be used."],
+    ['Claude Code error: API Error: 400 invalid_request_error', 'Claude rejected the request for this link.'],
+    ['Claude Code exited 1: segfault', 'Claude Code stopped with an error.'],
+    ['Something new happened. More detail here.', 'Something new happened.'],
+  ];
+  for (const [raw, want] of cases) assert.equal(describeError(raw), want, raw);
+});
+
+test('summarizeContent keeps what host.py sends, with the same limits', async () => {
+  const { summarizeContent, TEXT_MAX } = await import('../extension/lib/report.js');
+  const s = summarizeContent({
+    source: 'fetch+tab', title: 'T', pageTitle: 'T', description: 'd'.repeat(900), author: 'Jane', textSample: 'x'.repeat(5000),
+    headings: Array.from({ length: 20 }, (_, i) => `h${i}`), reads: ['plain fetch: too little text', 'hidden window: ok'],
+  });
+  assert.equal(s.source, 'plain fetch and hidden window');
+  assert.deepEqual(s.fields.map(([k]) => k), ['Page title', 'Author', 'Description'], 'HTML title dropped when it equals the page title');
+  assert.equal(s.fields.find(([k]) => k === 'Description')[1].length, 600);
+  assert.equal(s.headings.length, 12);
+  assert.equal(s.text.length, TEXT_MAX);
+  assert.deepEqual(s.steps, ['plain fetch: too little text', 'hidden window: ok']);
+  assert.equal(summarizeContent(null), null, 'nothing read (a duplicate)');
+});
+
+test('addRecent keeps the newest 20 and collapses repeated pauses', async () => {
+  const { addRecent, MAX_RECENT } = await import('../extension/lib/report.js');
+  let list = [];
+  for (let i = 0; i < 25; i++) list = addRecent(list, { outcome: 'filed', title: `t${i}` }, i);
+  assert.equal(list.length, MAX_RECENT);
+  assert.equal(list[0].title, 't24');
+  list = addRecent(list, { outcome: 'paused', error: 'signed out' }, 100);
+  list = addRecent(list, { outcome: 'paused', error: 'signed out' }, 200);
+  assert.deepEqual([list[0].count, list[0].at, list.length], [2, 200, MAX_RECENT]);
+  list = addRecent(list, { outcome: 'paused', error: 'limit' }, 300);
+  assert.equal(list[0].error, 'limit', 'a different reason is a new entry');
+});

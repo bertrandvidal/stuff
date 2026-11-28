@@ -11,6 +11,7 @@ import {
   findRootFolder, findChildFolder, collectFolders, indexUrls, normalizeUrl,
   resolveFolder, treeToMarkdown, truncate, folderNameProblems, planFolderRenames, isFilingTarget, isTrimmedTitle,
 } from './lib/tree.js';
+import { summarizeContent, describeError, addRecent } from './lib/report.js';
 import { parseHtmlMeta, looksBlocked, isGoodEnough, mergeContent, pageExtractor, isPrivateUrl, wellFormedDeep, MAX_HTML } from './lib/extract.js';
 
 const MAX_LOG = 150;
@@ -326,37 +327,70 @@ async function extractViaTab(url, timeoutMs) {
   }
 }
 
+// Why a plain fetch result wasn't used, in a few words, for the read trail.
+function fetchProblem(f) {
+  if (f.error) return f.error;
+  if (f.blocked) return `blocked by a bot check (HTTP ${f.status})`;
+  if (!f.ok) return `HTTP ${f.status}`;
+  return 'too little text';
+}
+
+// Reads the page for Claude. The result also carries `reads`: one line per
+// step tried and how it went, shown under "What Claude saw" on the extension
+// page (it isn't sent to Claude).
 async function extractContent(url, s) {
-  if (!/^https?:/i.test(url)) return { source: 'none', note: 'not a web page' };
-  if (isPrivateUrl(url)) return { source: 'none', note: 'local network address; not read' };
+  const reads = [];
+  const done = (content) => ({ ...content, reads });
+  if (!/^https?:/i.test(url)) return done({ source: 'none', note: 'not a web page' });
+  if (isPrivateUrl(url)) return done({ source: 'none', note: 'local network address; not read' });
   const timeoutMs = Math.min(120, Math.max(5, Number(s.pageTimeoutSeconds) || DEFAULTS.pageTimeoutSeconds)) * 1000;
   const f = await fetchPage(url, timeoutMs);
 
   // A PDF, image or download: a window would only download it again, so go by the URL and type.
   if (f.ok && f.isHtml === false) {
-    return { ...f.content, source: 'fetch', note: `not a web page (${f.content.contentType})` };
+    reads.push(`plain fetch: not a web page (${f.content.contentType})`);
+    return done({ ...f.content, source: 'fetch', note: `not a web page (${f.content.contentType})` });
   }
   // A dead link: there's nothing for a window to read.
-  if (f.status === 404 || f.status === 410) return { source: 'unavailable', note: `dead link (HTTP ${f.status})` };
+  if (f.status === 404 || f.status === 410) {
+    reads.push(`plain fetch: dead link (HTTP ${f.status})`);
+    return done({ source: 'unavailable', note: `dead link (HTTP ${f.status})` });
+  }
 
   const fetched = f.ok && !f.blocked ? f.content : null;
-  if (fetched && isGoodEnough(fetched)) return { ...fetched, source: 'fetch' };
+  if (fetched && isGoodEnough(fetched)) {
+    reads.push('plain fetch: ok');
+    return done({ ...fetched, source: 'fetch' });
+  }
+  reads.push(`plain fetch: ${fetchProblem(f)}`);
   // A public page that redirects the plain read to a local address would do
   // the same in the window: go by title and URL.
-  if (f.privateRedirect) return { source: 'unavailable', note: f.error };
+  if (f.privateRedirect) return done({ source: 'unavailable', note: f.error });
 
   if (s.useTabFallback) {
     try {
       const t = await extractViaTab(url, timeoutMs);
       if (t && !t.error && !t.blocked) {
-        return { ...mergeContent(fetched || {}, t), source: fetched ? 'fetch+tab' : 'tab' };
+        reads.push('hidden window: ok');
+        return done({ ...mergeContent(fetched || {}, t), source: fetched ? 'fetch+tab' : 'tab' });
       }
+      reads.push(`hidden window: ${t?.error || 'blocked by a bot check'}`);
     } catch (e) {
+      reads.push(`hidden window: ${e.message}`);
       await log({ level: 'warn', msg: `Couldn't read the page in a window (${e.message}); going by what's available`, url });
     }
+  } else {
+    reads.push('hidden window: off in settings');
   }
-  if (fetched) return { ...fetched, source: 'fetch (thin)' };
-  return { source: 'unavailable', note: f.error || (f.blocked ? `blocked (HTTP ${f.status})` : `HTTP ${f.status}`) };
+  if (fetched) return done({ ...fetched, source: 'fetch (thin)' });
+  return done({ source: 'unavailable', note: f.error || (f.blocked ? `blocked (HTTP ${f.status})` : `HTTP ${f.status}`) });
+}
+
+// ---------- recent links (the list on the extension page) ----------
+
+async function recordLink(entry) {
+  const { recent = [] } = await getStore('recent');
+  await setStore({ recent: addRecent(recent, entry) });
 }
 
 // ---------- the sweep ----------
@@ -418,6 +452,7 @@ async function doSweep(reason) {
   const counts = { filed: 0, review: 0, failed: 0 };
   try {
     for (const item of items.slice(0, s.maxPerSweep)) {
+      let content = null; // what was read, also shown for a link that then failed
       try {
         const dupPath = urlIndex.get(normalizeUrl(item.url));
         if (dupPath !== undefined) {
@@ -425,10 +460,11 @@ async function doSweep(reason) {
           counts.review++;
           continue;
         }
-        const content = await extractContent(item.url, s);
+        content = await extractContent(item.url, s);
+        const { reads, ...sent } = content; // the read trail is for the extension page only
         const job = {
           bookmark: { title: item.title, url: item.url },
-          content,
+          content: sent,
           rootName: ctx.root.title,
           folders: ctx.targets.map((f) => ({ path: f.path, count: f.count, samples: f.samples })),
           examples,
@@ -449,6 +485,10 @@ async function doSweep(reason) {
         // Problems with Claude Code (signed out, usage limit, offline, too old)
         // or the bridge pause filing; links wait in the inbox, attempts uncounted.
         if (e.systemic) {
+          await recordLink({
+            outcome: 'paused', title: item.title, url: item.url, read: summarizeContent(content),
+            error: describeError(e.message), errorDetail: e.message, next: 'Links wait in the inbox; filing resumes on the next run.',
+          });
           await log({ level: 'error', msg: `Filing paused: ${e.message}` });
           await setStatus({ lastRun: Date.now(), lastError: e.message });
           return { error: e.message, paused: true };
@@ -456,8 +496,14 @@ async function doSweep(reason) {
         attempts[item.id] = (attempts[item.id] || 0) + 1;
         counts.failed++;
         await log({ level: 'error', msg: `Attempt ${attempts[item.id]}/${s.maxAttempts} failed: ${e.message}`, title: item.title, url: item.url });
-        if (attempts[item.id] >= s.maxAttempts) {
-          await park(item, ctx, { suggestedPath: '', confidence: 'low', reason: `Couldn't categorize after ${s.maxAttempts} tries: ${e.message}` });
+        const last = attempts[item.id] >= s.maxAttempts;
+        await recordLink({
+          outcome: 'failed', title: item.title, url: item.url, read: summarizeContent(content),
+          error: describeError(e.message), errorDetail: e.message,
+          next: last ? `Moved to review after ${s.maxAttempts} tries.` : `Attempt ${attempts[item.id]} of ${s.maxAttempts}; retries on the next run.`,
+        });
+        if (last) {
+          await park(item, ctx, { suggestedPath: '', confidence: 'low', reason: `Couldn't categorize after ${s.maxAttempts} tries: ${e.message}` }, { record: false });
           urlIndex.set(normalizeUrl(item.url), ctx.review.title);
           delete attempts[item.id];
         }
@@ -488,9 +534,12 @@ async function applyDecision(item, d, content, ctx) {
     // the page's own title is the one that may be trimmed.
     const titles = [item.title];
     if (/^https?:\/\//i.test(item.title || '') || item.title === item.url) titles.push(content.title, content.pageTitle);
-    if (s.cleanTitles && cleaned !== item.title && titles.some((t) => isTrimmedTitle(cleaned, t))) {
-      await chrome.bookmarks.update(item.id, { title: cleaned });
-    }
+    const renamed = s.cleanTitles && cleaned !== item.title && titles.some((t) => isTrimmedTitle(cleaned, t));
+    if (renamed) await chrome.bookmarks.update(item.id, { title: cleaned });
+    await recordLink({
+      outcome: 'filed', title: item.title, newTitle: renamed ? cleaned : '', url: item.url, path: target.path,
+      confidence: d.confidence, reason: d.reason, read: summarizeContent(content),
+    });
     const { filed = {} } = await getStore('filed');
     filed[item.id] = { path: target.path, at: Date.now() };
     await setStore({ filed: trimMap(filed, 500) });
@@ -511,15 +560,22 @@ async function applyDecision(item, d, content, ctx) {
   // here" and becomes the "suggested ..." note of a learned example, which
   // goes back into later prompts, so Claude's raw answer (possibly steered by
   // the page) must never be stored here.
-  await park(item, ctx, { suggestedPath: target ? target.path : '', confidence: d.confidence, reason: why.trim(), source: content.source });
+  await park(item, ctx, { suggestedPath: target ? target.path : '', confidence: d.confidence, reason: why.trim(), source: content.source }, { content });
   return { outcome: 'review', path: ctx.review.title };
 }
 
-async function park(item, ctx, info) {
+// record: false when the caller already listed this link (a failure that used up its tries).
+async function park(item, ctx, info, { content = null, record = true } = {}) {
   await moveTo(item.id, ctx.review.id);
   const { review = {} } = await getStore('review');
   review[item.id] = { ...info, at: Date.now() };
   await setStore({ review: trimMap(review, 500) });
+  if (record) {
+    await recordLink({
+      outcome: 'review', title: item.title, url: item.url, path: info.suggestedPath || '',
+      confidence: info.confidence, reason: info.reason, read: summarizeContent(content),
+    });
+  }
   await log({ level: 'review', msg: `Sent to review: ${info.reason}`, title: item.title, url: item.url, path: info.suggestedPath });
 }
 
@@ -612,7 +668,7 @@ async function handle(msg) {
     }
     case 'overview': {
       const ctx = await getContext({ create: false });
-      const store = await getStore(['review', 'status', 'log', 'examples']);
+      const store = await getStore(['review', 'status', 'log', 'examples', 'recent']);
       const reviewItems = ctx.review
         ? (await chrome.bookmarks.getChildren(ctx.review.id)).filter((n) => n.url).map((n) => ({
             id: n.id, title: n.title, url: n.url, ...(store.review?.[n.id] || {}),
@@ -629,6 +685,7 @@ async function handle(msg) {
         inboxCount,
         status: store.status || {},
         log: store.log || [],
+        recent: store.recent || [],
         examples: store.examples || [],
       };
     }
@@ -647,6 +704,7 @@ async function handle(msg) {
         title: truncate(node.title, 120), url: node.url, path: dest.path,
         note: rec.suggestedPath === dest.path ? 'confirmed suggestion' : `suggested ${rec.suggestedPath || 'nothing'}`,
       });
+      await recordLink({ outcome: 'filed', by: 'you', title: node.title, url: node.url, path: dest.path, reason: 'Filed by you from review.' });
       await log({ msg: `Filed from review into ${dest.path}`, title: node.title, url: node.url, path: dest.path });
       await updateBadge();
       return { ok: true };
@@ -667,6 +725,9 @@ async function handle(msg) {
       return { ok: true };
     case 'clearLog':
       await setStore({ log: [] });
+      return { ok: true };
+    case 'clearRecent':
+      await setStore({ recent: [] });
       return { ok: true };
     default:
       throw new Error(`Unknown command ${msg.cmd}`);
