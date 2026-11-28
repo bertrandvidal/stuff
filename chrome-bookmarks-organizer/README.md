@@ -111,11 +111,21 @@ If Claude Code is signed out, has hit your plan's usage limit, can't reach Claud
 
 ## Updating
 
-```
-cd stuff && git pull && bash chrome-bookmarks-organizer/mac-host/install.sh
-```
+1. Get the new version. Updates land on `main`:
+   ```
+   cd ~/path/to/stuff     # wherever you cloned it
+   git switch main        # once, if your copy is still on another branch
+   git pull
+   ```
+2. Install it:
+   ```
+   bash chrome-bookmarks-organizer/mac-host/install.sh
+   ```
+   This copies the new extension and bridge into `~/.chrome-bookmarks-organizer`. Your folder notes and `config.json` (Claude Code path, folder names, any token) are kept. `rules.md` is replaced; if yours differed, the old copy is saved as `rules.md.bak`.
+3. Reload the extension: open `chrome://extensions` and click the reload icon on Chrome Bookmarks Organizer. Until you do, Chrome keeps running the old extension code. Your settings, review notes, learned examples and Recent links are kept.
+4. On the extension's page, click **Test Claude Code connection**.
 
-Then click the reload icon on the extension in `chrome://extensions`. Your folder notes, settings and `config.json` are kept. `rules.md` is replaced with the new version; if yours differed, the old copy is saved as `rules.md.bak`.
+The bridge needs nothing more: Chrome starts `host.py` fresh for each filing run, so the next run uses the new one. A run already in progress finishes on the old one.
 
 ## Development
 
