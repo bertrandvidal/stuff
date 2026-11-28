@@ -485,7 +485,7 @@ async function doSweep(reason) {
         // or the bridge pause filing; links wait in the inbox, attempts uncounted.
         if (e.systemic) {
           await recordLink({
-            outcome: 'paused', title: item.title, url: item.url, read: summarizeContent(content),
+            outcome: 'paused', id: item.id, title: item.title, url: item.url, read: summarizeContent(content),
             error: describeError(e.message), errorDetail: e.message, next: 'Links wait in the inbox; filing resumes on the next run.',
           });
           await log({ level: 'error', msg: `Filing paused: ${e.message}` });
@@ -496,7 +496,7 @@ async function doSweep(reason) {
         counts.failed++;
         const last = attempts[item.id] >= s.maxAttempts;
         await recordLink({
-          outcome: 'failed', title: item.title, url: item.url, read: summarizeContent(content),
+          outcome: 'failed', id: item.id, title: item.title, url: item.url, read: summarizeContent(content),
           error: describeError(e.message), errorDetail: e.message,
           next: last ? `Moved to review after ${s.maxAttempts} tries.` : `Attempt ${attempts[item.id]} of ${s.maxAttempts}; retries on the next run.`,
         });
@@ -537,7 +537,7 @@ async function applyDecision(item, d, content, ctx) {
     const renamed = s.cleanTitles && cleaned !== item.title && titles.some((t) => isTrimmedTitle(cleaned, t));
     if (renamed) await chrome.bookmarks.update(item.id, { title: cleaned });
     await recordLink({
-      outcome: 'filed', title: item.title, newTitle: renamed ? cleaned : '', url: item.url, path: target.path,
+      outcome: 'filed', id: item.id, title: item.title, newTitle: renamed ? cleaned : '', url: item.url, path: target.path,
       confidence: d.confidence, reason: d.reason, read: summarizeContent(content),
     });
     const { filed = {} } = await getStore('filed');
@@ -571,7 +571,7 @@ async function park(item, ctx, info, { content = null, record = true } = {}) {
   await setStore({ review: trimMap(review, 500) });
   if (record) {
     await recordLink({
-      outcome: 'review', title: item.title, url: item.url, path: info.suggestedPath || '',
+      outcome: 'review', id: item.id, title: item.title, url: item.url, path: info.suggestedPath || '',
       confidence: info.confidence, reason: info.reason, read: summarizeContent(content),
     });
   }
@@ -643,6 +643,72 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   return true;
 });
 
+// The bookmark behind a Recent links entry, for its Move and Delete buttons:
+// it must still exist, be a link (never a folder) and sit somewhere under
+// the root, so those buttons can't touch any other bookmark.
+async function rootBookmark(ctx, id) {
+  if (!ctx.root) throw new Error(ctx.error || 'The bookmark root folder was not found.');
+  const [node] = await chrome.bookmarks.get(String(id)).catch(() => []);
+  if (!node || !node.url) throw new Error('That bookmark no longer exists.');
+  for (let p = node.parentId; p;) {
+    if (p === ctx.root.id) return node;
+    const [parent] = await chrome.bookmarks.get(p).catch(() => []);
+    p = parent?.parentId;
+  }
+  throw new Error(`That bookmark is no longer inside ${ctx.root.title}.`);
+}
+
+// Move from Recent links. Like filing from review or dragging the bookmark in
+// Chrome, the choice is saved as a learned example, so Claude follows it next
+// time. Only leaf folders below the top level can be chosen.
+async function moveBookmark(id, folderId) {
+  const ctx = await getContext({ create: false });
+  const node = await rootBookmark(ctx, id);
+  const dest = (ctx.targets || []).find((f) => f.id === folderId);
+  if (!dest) throw new Error('Links can only be moved into a leaf folder below the top level.');
+  if (node.parentId === dest.id) return { ok: true, unchanged: true };
+  const { filed = {}, review = {}, attempts = {} } = await getStore(['filed', 'review', 'attempts']);
+  const inReview = node.parentId === ctx.review?.id;
+  const here = ctx.folders.find((f) => f.id === node.parentId);
+  const suggested = review[node.id]?.suggestedPath || '';
+  // Same notes as the other ways of correcting the organizer (see trackUserMove).
+  const note = inReview ? (suggested === dest.path ? 'confirmed suggestion' : `suggested ${suggested || 'nothing'}`)
+    : here && isFilingTarget(here) ? `corrected from ${here.path}` : 'suggested nothing';
+  const from = inReview ? ctx.review.title : node.parentId === ctx.inbox?.id ? ctx.inbox.title : here?.path || ctx.root.title;
+  await moveTo(node.id, dest.id); // counted as our own move, so trackUserMove doesn't learn it twice
+  delete review[node.id];
+  delete attempts[node.id]; // out of the inbox: no more retries
+  filed[node.id] = { path: dest.path, at: Date.now() }; // a later drag in Chrome is learned from too
+  await setStore({ filed: trimMap(filed, 500), review, attempts });
+  await addExample({ title: truncate(node.title, 120), url: node.url, path: dest.path, note });
+  await recordLink({ outcome: 'filed', by: 'you', id: node.id, title: node.title, url: node.url, path: dest.path, reason: `Moved by you from ${from}.` });
+  await updateBadge();
+  return { ok: true };
+}
+
+// Delete from Recent links, after the page asked to confirm. The only place
+// the extension ever removes a bookmark. It is removed from every synced
+// device, and forgotten here too: stored state, the learned example for its
+// URL. Its Recent links entries stay, marked deleted, with the URL to re-add.
+async function deleteBookmark(id) {
+  const ctx = await getContext({ create: false });
+  const node = await rootBookmark(ctx, id);
+  await chrome.bookmarks.remove(node.id); // a link, never a folder (rootBookmark checked)
+  const { filed = {}, review = {}, attempts = {}, examples = [], recent = [] } =
+    await getStore(['filed', 'review', 'attempts', 'examples', 'recent']);
+  delete filed[node.id];
+  delete review[node.id];
+  delete attempts[node.id];
+  await setStore({
+    filed, review, attempts,
+    examples: examples.filter((e) => e.url !== node.url),
+    recent: recent.map((e) => (e.id === node.id ? { ...e, deleted: true } : e)),
+  });
+  await log({ msg: `Deleted bookmark "${truncate(node.title, 80)}"`, title: node.url });
+  await updateBadge();
+  return { ok: true };
+}
+
 // Review actions only apply to bookmarks that are actually in the review folder.
 async function reviewBookmark(ctx, id) {
   const [node] = await chrome.bookmarks.get(String(id)).catch(() => []);
@@ -702,7 +768,7 @@ async function handle(msg) {
         title: truncate(node.title, 120), url: node.url, path: dest.path,
         note: rec.suggestedPath === dest.path ? 'confirmed suggestion' : `suggested ${rec.suggestedPath || 'nothing'}`,
       });
-      await recordLink({ outcome: 'filed', by: 'you', title: node.title, url: node.url, path: dest.path, reason: 'Filed by you from review.' });
+      await recordLink({ outcome: 'filed', by: 'you', id: node.id, title: node.title, url: node.url, path: dest.path, reason: 'Filed by you from review.' });
       await updateBadge();
       return { ok: true };
     }
@@ -726,6 +792,10 @@ async function handle(msg) {
     case 'clearRecent':
       await setStore({ recent: [] });
       return { ok: true };
+    case 'moveBookmark':
+      return moveBookmark(msg.id, msg.folderId);
+    case 'deleteBookmark':
+      return deleteBookmark(msg.id);
     default:
       throw new Error(`Unknown command ${msg.cmd}`);
   }

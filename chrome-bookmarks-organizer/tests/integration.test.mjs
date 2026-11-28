@@ -450,3 +450,71 @@ test('recent links: repeated pauses collapse into one entry, and the list can be
   ({ recent } = await send({ cmd: 'overview' }));
   assert.deepEqual(recent, []);
 });
+
+test('Move from Recent links: moves the bookmark and saves it as a learned example', async () => {
+  add({ id: 'mv1', parentId: 'inbox', title: 'mv1 title', url: 'https://blog.example/mv1' }); // filed into architecture
+  add({ id: 'mv2', parentId: 'inbox', title: 'mv2 title', url: 'https://vague.example/mv2' }); // sent to review
+  add({ id: 'mv3', parentId: 'inbox', title: 'mv3 title', url: 'https://flaky.example/mv3' }); // fails, stays in the inbox
+  failHost = true;
+  await sweep('to move'); await settle();
+  failHost = false;
+  assert.deepEqual([parentOf('mv1'), parentOf('mv3')], ['arch', 'inbox']);
+  const before = (await chrome.storage.local.get('examples')).examples.length;
+
+  assert.deepEqual(await send({ cmd: 'moveBookmark', id: 'mv1', folderId: 'cg' }), { ok: true }); await settle();
+  assert.equal(parentOf('mv1'), 'cg');
+  let { examples, filed, recent } = await chrome.storage.local.get(['examples', 'filed', 'recent']);
+  assert.deepEqual([examples[0].url, examples[0].path, examples[0].note], ['https://blog.example/mv1', 'career/growth', 'corrected from engineering/architecture']);
+  assert.equal(examples.length, before + 1, 'learned once, not again by the move listener');
+  assert.equal(filed.mv1.path, 'career/growth', 'a later drag in Chrome is learned from too');
+  assert.deepEqual([recent[0].outcome, recent[0].by, recent[0].id, recent[0].reason], ['filed', 'you', 'mv1', 'Moved by you from engineering/architecture.']);
+
+  const reviewId = [...nodes.values()].find((n) => n.parentId === 'wr' && n.title === '_needs-review').id;
+  assert.equal(parentOf('mv2'), reviewId);
+  await send({ cmd: 'moveBookmark', id: 'mv2', folderId: 'gr' }); await settle();
+  let review;
+  ({ examples, review } = await chrome.storage.local.get(['examples', 'review']));
+  assert.equal(examples[0].note, 'confirmed suggestion', 'it went where Claude had suggested');
+  assert.equal(review.mv2, undefined, 'no longer waiting for review');
+
+  await send({ cmd: 'moveBookmark', id: 'mv3', folderId: 'hire' }); await settle();
+  const { attempts } = await chrome.storage.local.get('attempts');
+  ({ examples } = await chrome.storage.local.get('examples'));
+  assert.deepEqual([parentOf('mv3'), examples[0].note, attempts.mv3], ['hire', 'suggested nothing', undefined]);
+
+  // What it refuses.
+  add({ id: 'outside', parentId: 'decoy', title: 'not under the root', url: 'https://outside.example/' });
+  assert.match((await send({ cmd: 'moveBookmark', id: 'mv1', folderId: 'mgmt' })).error, /leaf folder below the top level/);
+  assert.match((await send({ cmd: 'moveBookmark', id: 'outside', folderId: 'cg' })).error, /no longer inside worthy-reads/);
+  assert.match((await send({ cmd: 'moveBookmark', id: 'arch', folderId: 'cg' })).error, /no longer exists/, 'folders are never moved');
+  assert.deepEqual([parentOf('outside'), parentOf('arch')], ['decoy', 'eng']);
+});
+
+test('Delete from Recent links: removes only that bookmark and forgets it', async () => {
+  add({ id: 'del1', parentId: 'inbox', title: 'del1 title', url: 'https://blog.example/del1' });
+  add({ id: 'del2', parentId: 'inbox', title: 'del2 title', url: 'https://vague.example/del2' });
+  await sweep('to delete'); await settle();
+  await send({ cmd: 'moveBookmark', id: 'del1', folderId: 'cg' }); await settle(); // now also a learned example
+  const badgeBefore = calls.badge.at(-1);
+
+  assert.deepEqual(await send({ cmd: 'deleteBookmark', id: 'del1' }), { ok: true }); await settle();
+  assert.equal(nodes.has('del1'), false);
+  const { recent, examples, filed, log } = await chrome.storage.local.get(['recent', 'examples', 'filed', 'log']);
+  assert.ok(recent.filter((e) => e.id === 'del1').every((e) => e.deleted), 'its entries stay, marked deleted');
+  assert.ok(!examples.some((e) => e.url === 'https://blog.example/del1'), 'learned example forgotten');
+  assert.equal(filed.del1, undefined);
+  assert.match(log[0].msg, /^Deleted bookmark "del1 title"/);
+  assert.equal(log[0].title, 'https://blog.example/del1', 'the URL stays in the activity list, to re-add it');
+
+  await send({ cmd: 'deleteBookmark', id: 'del2' }); await settle(); // was waiting in review
+  assert.equal(nodes.has('del2'), false);
+  assert.equal((await chrome.storage.local.get('review')).review.del2, undefined);
+  assert.equal(Number(calls.badge.at(-1) || 0), Number(badgeBefore || 0) - 1, 'review count updated');
+
+  // What it refuses: anything outside the root, folders, and bookmarks already gone.
+  assert.match((await send({ cmd: 'deleteBookmark', id: 'outside' })).error, /no longer inside/);
+  assert.match((await send({ cmd: 'deleteBookmark', id: 'cg' })).error, /no longer exists/);
+  assert.match((await send({ cmd: 'deleteBookmark', id: 'del1' })).error, /no longer exists/);
+  assert.ok(nodes.has('outside') && nodes.has('cg'));
+  assert.deepEqual(calls.removed, ['del1', 'del2'], 'nothing else was ever removed');
+});

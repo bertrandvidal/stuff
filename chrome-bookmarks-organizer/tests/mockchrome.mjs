@@ -14,7 +14,8 @@ export function makeChrome({ decide }) {
     async get(id) { return [flat(id)]; },
     async create({ parentId, title, url, index }) { const n = add({ id: String(++seq), parentId, title, url }); if (index !== undefined) { const ch = nodes.get(parentId).children; ch.splice(ch.indexOf(n.id), 1); ch.splice(index, 0, n.id); } setTimeout(() => bm.onCreated.fire(n.id, flat(n.id))); return flat(n.id); },
     async move(id, { parentId }) { const n = nodes.get(id); const old = n.parentId; const ch = nodes.get(old).children; ch.splice(ch.indexOf(id), 1); nodes.get(parentId).children.push(id); n.parentId = parentId; setTimeout(() => bm.onMoved.fire(id, { parentId, oldParentId: old })); return flat(id); },
-    async update(id, ch) { Object.assign(nodes.get(id), ch); return flat(id); } };
+    async update(id, ch) { Object.assign(nodes.get(id), ch); return flat(id); },
+    async remove(id) { const n = nodes.get(id); if (!n) throw new Error("Can't find bookmark for id."); if (n.children?.length) throw new Error("Can't remove non-empty folder (use recursive to force)."); const ch = nodes.get(n.parentId).children; ch.splice(ch.indexOf(id), 1); nodes.delete(id); calls.removed = [...(calls.removed || []), id]; setTimeout(() => bm.onRemoved.fire(id, { parentId: n.parentId })); } };
   const calls = { alarms: [], badge: [], windows: 0, jobs: [] };
   const portFactory = () => { const onMessage = ev(), onDisconnect = ev(); return { onMessage, onDisconnect,
     postMessage(m) { setTimeout(async () => { calls.lastFolderNames = m.folderNames; if (m.type === 'categorize') calls.jobs.push(m.job); const r = m.type === 'ping' ? { ok: true, auth_ok: true } : await decide(m.job);

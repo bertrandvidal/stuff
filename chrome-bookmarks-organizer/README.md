@@ -57,7 +57,11 @@ Links are only filed into **leaf folders below the top level**: folders with no 
 ## Reviewing and teaching it
 
 - The toolbar icon shows how many links are waiting in `_review`. Click it to see each one with Claude's suggestion and reason, then **File here** (pick another folder first if you disagree) or **Retry**.
-- **Recent links**, on the same page, lists the last 20 links the organizer handled: filed (and where, with Claude's confidence, its reason and any title change), sent to review (and why), failed, or paused. A failure says what went wrong in one line and what happens next (retried on the next run, or moved to review after 3 tries); the raw error is under **Error details**. **What Claude saw** shows how the page was read (plain fetch or hidden window, and why a step didn't work) and exactly what was sent: the page's title, site, author, description, headings and text excerpt. It stays on the Mac and **Clear** empties it. The **Activity** list below it keeps one line per filing run, plus pauses and folder renames.
+- **Recent links**, on the same page, lists the last 20 links the organizer handled: filed (and where, with Claude's confidence, its reason and any title change), sent to review (and why), failed, or paused. A failure says what went wrong in one line and what happens next (retried on the next run, or moved to review after 3 tries); the raw error is under **Error details**. **What Claude saw** shows how the page was read (plain fetch or hidden window, and why a step didn't work) and exactly what was sent: the page's title, site, author, description, headings and text excerpt. It stays on the Mac and **Clear** empties it.
+- Each link in Recent links also has two buttons, on its newest entry:
+  - **Move**: pick a folder (leaf folders below the top level only) and click Move. Like filing from review, this is saved as an example under **Learned from your choices**, so Claude follows it next time. It works wherever the link is now: filed, in `_review`, or still in the inbox after a failure.
+  - **Delete**: removes the bookmark altogether. Click **Delete**, then **Delete from all devices?** within a few seconds to confirm, since Chrome Sync removes it from your phone too. The organizer also forgets it (including a learned example for that link). Its Recent links entries stay, marked deleted, and the Activity list keeps its URL in case you want it back.
+- The **Activity** list keeps one line per filing run, plus pauses, folder renames and deleted bookmarks.
 - You can also move bookmarks yourself, on any device. If you move something the organizer placed, or file something out of `_review`, that choice is saved as an example and Claude follows it next time. The last 30 are kept; you can see and clear them on the same page.
 - For recurring mistakes, add a line to `~/.chrome-bookmarks-organizer/folder-notes.md` explaining where a folder's boundary is. It applies to the next link.
 - Settings on the same page: confidence needed to auto-file, model (Sonnet by default, Haiku is lighter on usage), check interval, page read timeout, title cleanup.
@@ -126,6 +130,6 @@ From `chrome-bookmarks-organizer/`, `npm test` runs everything: Node tests for t
   - Claude's answer is checked before use: every field is capped and stripped of control characters, and a folder it names must exist.
 - `mac-host/rules.md`: how Claude decides. Shared with the chat skill.
 - `mac-host/folder-notes.md`: your notes on what each folder means. Installed once, then yours to edit.
-- `mac-host/uninstall.sh`: removes the bridge. Bookmarks are never deleted by any part of this.
+- `mac-host/uninstall.sh`: removes the bridge, and `~/.chrome-bookmarks-organizer` if you confirm; never bookmarks. The organizer never deletes a bookmark on its own: the only way is the **Delete** button in Recent links, which asks you to confirm.
 
 Each link is one Claude Code run on your Pro plan, of up to 6 turns. Claude receives the page's title, description, headings and keywords, plus up to 3,500 characters of its text.

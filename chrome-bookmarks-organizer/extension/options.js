@@ -22,6 +22,13 @@ function el(tag, attrs = {}, ...children) {
 const OUTCOME = { filed: 'Filed', review: 'Sent to review', failed: 'Failed', paused: 'Filing paused' };
 const PREVIEW = 300; // characters of page text shown before "Show all"
 
+// Delete asks for a second click; this remembers the first one across the
+// 15-second refresh, for a few seconds.
+let armedDelete = null; // { id, at }
+const ARM_MS = 8000;
+// A message under one entry after Move or Delete fails, kept across refreshes briefly.
+let notice = null; // { id, text, at }
+
 // The page refreshes every 15 seconds; reopen whatever was unfolded.
 function folded(key, open, summary, ...body) {
   const d = el('details', { 'data-key': key }, el('summary', {}, summary), ...body);
@@ -50,7 +57,37 @@ function whatClaudeSaw(r, key, open) {
   return folded(`${key}:saw`, open, `What Claude saw (${how})`, ...parts);
 }
 
-function recentEntry(e, open) {
+// Move and Delete, on the newest entry for each bookmark still around.
+function linkActions(e, folders, rerender) {
+  const sel = el('select', { 'data-key': `move:${e.id}` }, el('option', { value: '' }, 'Move to…'));
+  for (const f of folders) sel.append(el('option', { value: f.id }, f.path));
+  const act = async (msg) => {
+    const r = await send(msg);
+    notice = r?.error ? { id: e.id, text: r.error, at: Date.now() } : null;
+    rerender();
+  };
+  const moveBtn = el('button', { onclick: () => { if (sel.value) { moveBtn.disabled = true; act({ cmd: 'moveBookmark', id: e.id, folderId: sel.value }); } } }, 'Move');
+  const armed = armedDelete?.id === e.id && Date.now() - armedDelete.at < ARM_MS;
+  const delBtn = el('button', {
+    class: armed ? 'danger armed' : 'danger',
+    onclick: () => {
+      if (armedDelete?.id === e.id && Date.now() - armedDelete.at < ARM_MS) {
+        armedDelete = null;
+        delBtn.disabled = true;
+        act({ cmd: 'deleteBookmark', id: e.id });
+      } else {
+        armedDelete = { id: e.id, at: Date.now() };
+        rerender();
+        setTimeout(rerender, ARM_MS + 100); // the label goes back to "Delete" when the second click expires
+      }
+    },
+  }, armed ? 'Delete from all devices?' : 'Delete');
+  const cancel = armed ? el('button', { onclick: () => { armedDelete = null; rerender(); } }, 'Cancel') : null;
+  const msg = notice?.id === e.id && Date.now() - notice.at < 15000 ? el('span', { class: 'err' }, notice.text) : null;
+  return el('div', { class: 'row actions' }, sel, moveBtn, delBtn, cancel, msg);
+}
+
+function recentEntry(e, open, actions) {
   const key = `${e.at}:${e.url}`;
   const head = el('div', { class: 'row' },
     el('span', { class: `badge ${e.outcome}` }, OUTCOME[e.outcome] || e.outcome),
@@ -66,9 +103,11 @@ function recentEntry(e, open) {
     e.next ? el('div', { class: 'muted' }, e.next) : null,
     e.reason ? el('div', { class: 'muted' }, `Why: ${e.reason}`) : null,
     e.newTitle ? el('div', { class: 'muted' }, `Title: "${e.title}" → "${e.newTitle}"`) : null,
+    e.deleted ? el('div', { class: 'err' }, 'Deleted by you.') : null,
     whatClaudeSaw(e.read, key, open),
     e.errorDetail && e.errorDetail !== e.error
-      ? folded(`${key}:err`, open, 'Error details', el('pre', { class: 'excerpt' }, e.errorDetail)) : null);
+      ? folded(`${key}:err`, open, 'Error details', el('pre', { class: 'excerpt' }, e.errorDetail)) : null,
+    actions);
 }
 
 async function render() {
@@ -116,9 +155,20 @@ async function render() {
   // Recent links
   const recent = $('recent');
   const open = new Set([...recent.querySelectorAll('details[open]')].map((d) => d.dataset.key));
+  // A folder picked in a Move list survives the refresh too.
+  const picked = new Map([...recent.querySelectorAll('select[data-key]')].map((s) => [s.dataset.key, s.value]));
   recent.replaceChildren();
   if (!o.recent?.length) recent.append(el('li', { class: 'empty' }, 'No links handled yet.'));
-  for (const e of o.recent || []) recent.append(recentEntry(e, open));
+  const withActions = new Set(); // a bookmark listed several times gets its buttons once, on the newest entry
+  for (const e of o.recent || []) {
+    let actions = null;
+    if (e.id && !e.deleted && !withActions.has(e.id)) {
+      withActions.add(e.id);
+      actions = linkActions(e, o.folders || [], render);
+    }
+    recent.append(recentEntry(e, open, actions));
+  }
+  for (const s of recent.querySelectorAll('select[data-key]')) if (picked.get(s.dataset.key)) s.value = picked.get(s.dataset.key);
 
   // Activity log
   const log = $('log');
