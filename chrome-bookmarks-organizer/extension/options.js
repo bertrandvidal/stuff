@@ -1,4 +1,5 @@
 import { DEFAULTS, getSettings } from './lib/config.js';
+import { truncate } from './lib/tree.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (msg) => chrome.runtime.sendMessage(msg);
@@ -14,6 +15,60 @@ function el(tag, attrs = {}, ...children) {
   }
   for (const c of children) if (c != null) e.append(c);
   return e;
+}
+
+// ---------- recent links ----------
+
+const OUTCOME = { filed: 'Filed', review: 'Sent to review', failed: 'Failed', paused: 'Filing paused' };
+const PREVIEW = 300; // characters of page text shown before "Show all"
+
+// The page refreshes every 15 seconds; reopen whatever was unfolded.
+function folded(key, open, summary, ...body) {
+  const d = el('details', { 'data-key': key }, el('summary', {}, summary), ...body);
+  if (open.has(key)) d.open = true;
+  return d;
+}
+
+// What Claude was shown for one link. Every value here came from the web, so
+// it only ever goes in as text, never as HTML.
+function whatClaudeSaw(r, key, open) {
+  if (!r) return null;
+  const parts = [];
+  if (r.steps?.length) parts.push(el('div', { class: 'muted' }, r.steps.join('; ')));
+  const dl = el('dl', { class: 'kv' });
+  for (const [k, v] of r.fields || []) dl.append(el('dt', {}, k), el('dd', {}, v));
+  if (r.headings?.length) dl.append(el('dt', {}, 'Headings'), el('dd', {}, r.headings.join(' · ')));
+  if (dl.childElementCount) parts.push(dl);
+  if (r.text) {
+    parts.push(el('div', {},
+      el('span', { class: 'muted' }, `Text (${r.text.length.toLocaleString()} characters sent): `),
+      truncate(r.text, PREVIEW)));
+    if (r.text.length > PREVIEW) parts.push(folded(`${key}:text`, open, 'Show all', el('pre', { class: 'excerpt' }, r.text)));
+  }
+  if (!dl.childElementCount && !r.text) parts.push(el('div', { class: 'muted' }, 'Only the saved title and URL.'));
+  const how = r.note ? `${r.source}: ${r.note}` : r.source;
+  return folded(`${key}:saw`, open, `What Claude saw (${how})`, ...parts);
+}
+
+function recentEntry(e, open) {
+  const key = `${e.at}:${e.url}`;
+  const head = el('div', { class: 'row' },
+    el('span', { class: `badge ${e.outcome}` }, OUTCOME[e.outcome] || e.outcome),
+    el('span', { class: 'muted' }, fmtTime(e.at)),
+    e.by === 'you' ? el('span', { class: 'muted' }, 'by you') : null,
+    e.count > 1 ? el('span', { class: 'muted' }, `(${e.count} runs in a row)`) : null);
+  return el('li', {},
+    head,
+    el('div', {}, el('a', { href: e.url, target: '_blank', rel: 'noopener' }, e.newTitle || e.title || e.url)),
+    e.outcome === 'filed' ? el('div', {}, `→ ${e.path}`, e.confidence ? el('span', { class: 'muted' }, ` · ${e.confidence} confidence`) : null) : null,
+    e.outcome === 'review' && e.path ? el('div', {}, `Suggested: ${e.path}`) : null,
+    e.error ? el('div', { class: 'err' }, e.error) : null,
+    e.next ? el('div', { class: 'muted' }, e.next) : null,
+    e.reason ? el('div', { class: 'muted' }, `Why: ${e.reason}`) : null,
+    e.newTitle ? el('div', { class: 'muted' }, `Title: "${e.title}" → "${e.newTitle}"`) : null,
+    whatClaudeSaw(e.read, key, open),
+    e.errorDetail && e.errorDetail !== e.error
+      ? folded(`${key}:err`, open, 'Error details', el('pre', { class: 'excerpt' }, e.errorDetail)) : null);
 }
 
 async function render() {
@@ -57,6 +112,13 @@ async function render() {
         it.reason || 'Moved here by hand.'),
       el('div', { class: 'row' }, sel, fileBtn, retryBtn)));
   }
+
+  // Recent links
+  const recent = $('recent');
+  const open = new Set([...recent.querySelectorAll('details[open]')].map((d) => d.dataset.key));
+  recent.replaceChildren();
+  if (!o.recent?.length) recent.append(el('li', { class: 'empty' }, 'No links handled yet.'));
+  for (const e of o.recent || []) recent.append(recentEntry(e, open));
 
   // Activity log
   const log = $('log');
@@ -170,6 +232,7 @@ $('test').addEventListener('click', async () => {
 });
 
 $('clearLog').addEventListener('click', async () => { await send({ cmd: 'clearLog' }); render(); });
+$('clearRecent').addEventListener('click', async () => { await send({ cmd: 'clearRecent' }); render(); });
 $('clearExamples').addEventListener('click', async () => {
   if (confirm('Forget every learned example?')) { await send({ cmd: 'clearExamples' }); render(); }
 });

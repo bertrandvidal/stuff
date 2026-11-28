@@ -87,10 +87,11 @@ test('first sweep files, parks and retries the right items', async () => {
   assert.ok(!job.folders.some((f) => f.path.startsWith('_')), 'system folders hidden from Claude');
   assert.ok(!calls.jobs.some((j) => j.bookmark.url === links.d), 'duplicate skipped Claude entirely');
   assert.equal(calls.badge.at(-1), '3');
-  const { review: rec, log } = await chrome.storage.local.get(['review', 'log']);
+  const { review: rec, recent, log } = await chrome.storage.local.get(['review', 'recent', 'log']);
   assert.match(rec.d.reason, /Already bookmarked in engineering\/architecture/);
   assert.match(rec.e.reason, /isn't an existing folder.*Possible new folder: engineering\/observability/);
-  assert.ok(log.some((e) => e.level === 'error' && /Attempt 1\/3/.test(e.msg)));
+  assert.ok(recent.some((e) => e.outcome === 'failed' && /^Attempt 1 of 3/.test(e.next)), 'failure listed in Recent links');
+  assert.match(log[0].msg, /^Run: Filed \d+, sent \d+ to review, 1 failed/, 'one line per run in the activity log');
 });
 
 test('your manual corrections become examples for next time', async () => {
@@ -225,8 +226,8 @@ test('#6: a page that never finishes loading is abandoned after the timeout and 
   assert.equal((calls.windowsClosed || 0) - closedBefore, 1, 'window closed');
   assert.equal(r.failed, 0, 'still filed from title and URL');
   assert.equal(calls.jobs[0].content.source, 'unavailable');
-  const { log } = await chrome.storage.local.get('log');
-  assert.ok(log.some((e) => /didn't finish loading within 5s/.test(e.msg)));
+  const { recent } = await chrome.storage.local.get('recent');
+  assert.deepEqual(recent[0].read.steps, ['plain fetch: blocked by a bot check (HTTP 403)', "hidden window: page didn't finish loading within 5s"]);
 });
 
 test('folder names cannot contain a slash', async () => {

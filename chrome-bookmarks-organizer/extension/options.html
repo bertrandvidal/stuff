@@ -38,6 +38,16 @@
     form.settings .hint { grid-column: 2; color: var(--muted); font-size: 12px; margin-top: -6px; }
     form.settings input[type=checkbox] { justify-self: start; width: 16px; height: 16px; margin: 0; }
     h2 button { font-size: 13px; font-weight: normal; padding: 3px 10px; }
+    .badge { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+    .badge.filed { background: #dafbe1; color: var(--ok); }
+    .badge.review { background: #fff1d6; color: var(--warn); }
+    .badge.failed, .badge.paused { background: #ffebe9; color: var(--err); }
+    ul.recent li > div { margin-top: 2px; }
+    ul.recent details { margin-top: 6px; font-size: 13px; }
+    ul.recent summary { cursor: pointer; color: var(--accent); }
+    ul.recent .kv { grid-template-columns: 110px 1fr; margin: 6px 0; }
+    ul.recent .kv dd { overflow-wrap: anywhere; }
+    pre.excerpt { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Menlo, monospace; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 320px; overflow: auto; margin: 4px 0 0; }
     textarea { width: 100%; min-height: 160px; font: 12px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
     .empty { color: var(--muted); font-style: italic; }
   </style>
@@ -65,7 +75,12 @@
   <h2>Needs review <span class="pill" id="reviewCount">0</span></h2>
   <ul class="items" id="review"></ul>
 
-  <h2>Recent activity <button id="clearLog">Clear</button></h2>
+  <h2>Recent links <button id="clearRecent">Clear</button></h2>
+  <p class="muted">The last 20 links: where each one went, or what went wrong, and what Claude was shown.</p>
+  <ul class="items recent" id="recent"></ul>
+
+  <h2>Activity <button id="clearLog">Clear</button></h2>
+  <p class="muted">Filing runs, pauses and folder renames.</p>
   <table class="log" id="log"></table>
 
   <h2>Learned from your choices <span class="pill" id="exampleCount">0</span> <button id="clearExamples">Forget all</button></h2>

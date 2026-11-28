@@ -377,7 +377,6 @@ async function extractContent(url, s) {
       reads.push(`hidden window: ${t?.error || 'blocked by a bot check'}`);
     } catch (e) {
       reads.push(`hidden window: ${e.message}`);
-      await log({ level: 'warn', msg: `Couldn't read the page in a window (${e.message}); going by what's available`, url });
     }
   } else {
     reads.push('hidden window: off in settings');
@@ -495,7 +494,6 @@ async function doSweep(reason) {
         }
         attempts[item.id] = (attempts[item.id] || 0) + 1;
         counts.failed++;
-        await log({ level: 'error', msg: `Attempt ${attempts[item.id]}/${s.maxAttempts} failed: ${e.message}`, title: item.title, url: item.url });
         const last = attempts[item.id] >= s.maxAttempts;
         await recordLink({
           outcome: 'failed', title: item.title, url: item.url, read: summarizeContent(content),
@@ -516,7 +514,9 @@ async function doSweep(reason) {
 
   if (items.length > s.maxPerSweep) scheduleSoon();
   const summary = `Filed ${counts.filed}, sent ${counts.review} to review, ${counts.failed} failed (${reason})`;
-  await setStatus({ lastRun: Date.now(), lastResult: summary, lastError: counts.failed ? 'Some items failed; see activity log' : ctx.warning || null });
+  // One line per run in the activity log; each link is in Recent links.
+  await log({ level: counts.failed ? 'warn' : 'info', msg: `Run: ${summary}` });
+  await setStatus({ lastRun: Date.now(), lastResult: summary, lastError: counts.failed ? 'Some links failed; see Recent links' : ctx.warning || null });
   return { processed: counts.filed + counts.review, ...counts };
 }
 
@@ -543,7 +543,6 @@ async function applyDecision(item, d, content, ctx) {
     const { filed = {} } = await getStore('filed');
     filed[item.id] = { path: target.path, at: Date.now() };
     await setStore({ filed: trimMap(filed, 500) });
-    await log({ msg: `Filed in ${target.path} (${d.confidence})`, title: item.title, url: item.url, path: target.path, reason: d.reason, source: content.source });
     return { outcome: 'filed', path: target.path };
   }
 
@@ -576,7 +575,6 @@ async function park(item, ctx, info, { content = null, record = true } = {}) {
       confidence: info.confidence, reason: info.reason, read: summarizeContent(content),
     });
   }
-  await log({ level: 'review', msg: `Sent to review: ${info.reason}`, title: item.title, url: item.url, path: info.suggestedPath });
 }
 
 function trimMap(obj, max) {
@@ -705,7 +703,6 @@ async function handle(msg) {
         note: rec.suggestedPath === dest.path ? 'confirmed suggestion' : `suggested ${rec.suggestedPath || 'nothing'}`,
       });
       await recordLink({ outcome: 'filed', by: 'you', title: node.title, url: node.url, path: dest.path, reason: 'Filed by you from review.' });
-      await log({ msg: `Filed from review into ${dest.path}`, title: node.title, url: node.url, path: dest.path });
       await updateBadge();
       return { ok: true };
     }

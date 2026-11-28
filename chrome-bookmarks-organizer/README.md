@@ -57,6 +57,7 @@ Links are only filed into **leaf folders below the top level**: folders with no 
 ## Reviewing and teaching it
 
 - The toolbar icon shows how many links are waiting in `_review`. Click it to see each one with Claude's suggestion and reason, then **File here** (pick another folder first if you disagree) or **Retry**.
+- **Recent links**, on the same page, lists the last 20 links the organizer handled: filed (and where, with Claude's confidence, its reason and any title change), sent to review (and why), failed, or paused. A failure says what went wrong in one line and what happens next (retried on the next run, or moved to review after 3 tries); the raw error is under **Error details**. **What Claude saw** shows how the page was read (plain fetch or hidden window, and why a step didn't work) and exactly what was sent: the page's title, site, author, description, headings and text excerpt. It stays on the Mac and **Clear** empties it. The **Activity** list below it keeps one line per filing run, plus pauses and folder renames.
 - You can also move bookmarks yourself, on any device. If you move something the organizer placed, or file something out of `_review`, that choice is saved as an example and Claude follows it next time. The last 30 are kept; you can see and clear them on the same page.
 - For recurring mistakes, add a line to `~/.chrome-bookmarks-organizer/folder-notes.md` explaining where a folder's boundary is. It applies to the next link.
 - Settings on the same page: confidence needed to auto-file, model (Sonnet by default, Haiku is lighter on usage), check interval, page read timeout, title cleanup.
@@ -102,7 +103,7 @@ If Claude Code is signed out, has hit your plan's usage limit, can't reach Claud
 | "Claude Code isn't signed in" | Run `claude auth login` in Terminal. If Terminal works but Chrome doesn't, run `claude setup-token` and put the token in `~/.chrome-bookmarks-organizer/config.json` as `"env": {"CLAUDE_CODE_OAUTH_TOKEN": "..."}`. |
 | "Claude usage limit reached" | Nothing to do: links wait in the inbox and are filed after the limit resets. Haiku (in Settings) uses less. |
 | "Couldn't find a bookmark folder named ..." | Set your root folder's name in the extension settings. |
-| Nothing happens | Check the bookmark reached the Mac's `_inbox` (sync), then click **File inbox now**. The extension's page shows the activity log; the Mac bridge logs to `~/.chrome-bookmarks-organizer/host.log`. |
+| Nothing happens | Check the bookmark reached the Mac's `_inbox` (sync), then click **File inbox now**. The extension's page shows Recent links and the activity list; the Mac bridge logs to `~/.chrome-bookmarks-organizer/host.log`. |
 
 ## Updating
 
