@@ -14,7 +14,9 @@ stdin = sys.stdin.read()
 if log:
     with open(log, "a") as f: f.write(json.dumps({"args": args, "stdin_len": len(stdin), "cwd": os.getcwd(),
                                                    "env_keys": sorted(os.environ)}) + "\n")
-if mode == "oldversion" and "--safe-mode" in args:
+if mode == "oldversion" and "--no-session-persistence" in args:  # rejects the optional flag
+    print("error: unknown option '--no-session-persistence'", file=sys.stderr); sys.exit(1)
+if mode == "nosafemode" and "--safe-mode" in args:  # too old for a required flag
     print("error: unknown option '--safe-mode'", file=sys.stderr); sys.exit(1)
 if mode == "nocore" and "--strict-mcp-config" in args:
     print("error: unknown option '--strict-mcp-config'", file=sys.stderr); sys.exit(1)

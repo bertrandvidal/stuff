@@ -310,18 +310,24 @@ def build_prompt(job, tag=None):
 
 # ---------------------------------------------------------------- claude
 
-# Isolation flags. The core ones are never dropped: without them, text planted
-# in a web page could reach MCP tools or anything your permission rules allow.
+# Isolation flags. The core ones are never dropped: if Claude Code rejects one,
+# filing pauses with "Update Claude Code" instead of running less isolated.
+# Without them, text planted in a web page could reach MCP tools, anything your
+# permission rules allow, or your own Claude Code setup.
 CORE_FLAGS = [
     ["--tools", "WebSearch"],             # web search is the only built-in tool
     ["--allowedTools", "WebSearch"],
     ["--disallowedTools", "mcp__*"],      # no MCP tools, whatever is configured
     ["--strict-mcp-config"],              # load no MCP servers or claude.ai connectors
     ["--permission-mode", "dontAsk"],     # anything not pre-approved is denied, never prompted
+    # Skip your CLAUDE.md files, hooks, plugins and skills. Without it each run
+    # loads ~/.claude/CLAUDE.md and ~/CLAUDE.md into the prompt, and your hooks
+    # run on events such as "prompt submitted", with the page text as input.
+    # It used to be optional (dropped on a Claude Code too old to know it).
+    ["--safe-mode"],
 ]
 # Optional: worth having, but safe to run without on an older Claude Code.
 OPTIONAL_FLAGS = [
-    ["--safe-mode"],                      # skip CLAUDE.md, hooks, plugins, skills
     ["--no-session-persistence"],         # don't save a session per link
 ]
 OPTIONAL_NAMES = {f[0] for f in OPTIONAL_FLAGS}
@@ -467,7 +473,7 @@ def parse_claude_output(stdout, stderr, returncode):
     return normalize_decision(decision), meta
 
 
-# Matches the CLI's own error, e.g. "error: unknown option '--safe-mode'".
+# Matches the CLI's own error, e.g. "error: unknown option '--no-session-persistence'".
 REJECTED_FLAG = re.compile(r"unknown option ['\"]?(--[\w-]+)", re.I)
 
 

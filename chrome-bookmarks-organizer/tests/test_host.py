@@ -139,14 +139,24 @@ class TestNativeProtocol(HostTestCase):
         (cat,) = self.native([{"id": 1, "type": "categorize", "job": self.JOB}], mode="oldversion")
         self.assertTrue(cat["ok"])
         retry = self.calls()[-1]
-        self.assertNotIn("--safe-mode", retry)
-        for core in ("--strict-mcp-config", "--disallowedTools", "--permission-mode", "--tools", "--no-session-persistence"):
+        self.assertNotIn("--no-session-persistence", retry)
+        for core in ("--strict-mcp-config", "--disallowedTools", "--permission-mode", "--tools", "--safe-mode"):
             self.assertIn(core, retry)
-        self.assertIn("Running without --safe-mode", cat["meta"]["isolation"])
+        self.assertIn("Running without --no-session-persistence", cat["meta"]["isolation"])
         self.assertNotIn("compat", self.read_config(), "nothing saved: rechecked on the next run")
         (ping,) = self.native([{"id": 2, "type": "ping"}])
-        self.assertIn("Running without --safe-mode", ping["isolation"])
+        self.assertIn("Running without --no-session-persistence", ping["isolation"])
         self.assertIs(ping["isolation_ok"], False)
+
+    def test_claude_code_without_safe_mode_pauses_filing(self):
+        """--safe-mode is required: an older Claude Code that rejects it must not
+        run with the user's CLAUDE.md, hooks, plugins and skills loaded."""
+        (cat,) = self.native([{"id": 1, "type": "categorize", "job": self.JOB}], mode="nosafemode")
+        self.assertFalse(cat["ok"])
+        self.assertTrue(cat["systemic"], "pause, don't count against the link")
+        self.assertIn("--safe-mode", cat["error"])
+        self.assertIn("claude update", cat["error"])
+        self.assertEqual(len(self.calls()), 1, "never retried without --safe-mode")
 
     def test_core_flag_rejected_pauses_instead_of_dropping_isolation(self):
         (cat,) = self.native([{"id": 1, "type": "categorize", "job": self.JOB}], mode="nocore")
