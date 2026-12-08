@@ -109,6 +109,13 @@ Fasteners, **ordered from McMaster-Carr** (recorded 2026-12-08):
   so it has to stay under the board. If a screw ever strips or feels soft, M3 × 12
   ([91292A114](https://www.mcmaster.com/91292A114/)) fits the same case and uses the insert's full length
   (tip at z 8.9, 0.6 mm short of the hole bottom). Don't use M3 × 14: it bottoms out.
+- **Checked against McMaster's CAD models (2026-12-08):**
+  - The insert is 3.43 mm long, with knurls of Ø4.72 (at the mouth end) and Ø4.49, and a smooth Ø3.91 pilot at the
+    leading end, so the Ø4.0 hole guides it. The Ø8 boss keeps 1.6 mm of plastic outside the knurls. Pressed flush,
+    it pushes aside about 5 mm³ of plastic; the empty 1.6 mm well beyond it holds about 20 mm³.
+  - The screw is 10.0 mm under the head, with a Ø5.5 × 3.0 mm head, a 2.5 mm hex socket and a 0.5 mm tip chamfer. Its
+    head sits 1.5 mm inside the counterbore, and it has 1.9 mm of full thread in the insert.
+  - Placed in the case, neither part touches the bottom case or the plate. The screw clears every hole.
 
 ## Sources
 
