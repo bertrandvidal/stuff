@@ -53,15 +53,18 @@ shells close before paying for metal) and for previewing. The file a cutting ser
 | 3.3 – 4.5 | plate (1.2 mm), in a pocket of the top frame; the bottom case's bosses reach up to 3.3 |
 | 1.5 | seam between the two shells, 1.8 mm below the plate (`SEAM_BELOW_PLATE`), so a gap there never shows the plate |
 | -1.6 – 0 | PCB |
-| -3.5 | screw head seat (`CBORE_TOP_Z`), 1 mm under the step of the bottom bosses (-2.5); an M3 × 12 from here ends at 8.5, the top end of the insert |
+| -3.1 | screw head seat (`CBORE_TOP_Z`), 1 mm under the step of the bottom bosses (-2.1, 0.5 mm under the PCB); an M3 × 10 from here ends at 6.9, 2.4 mm into the 3.4 mm insert (4.5 – 7.9) |
 | -4.6 | floor top: 3 mm of air under the PCB (switch pins ~2 mm, diodes ~1.1 mm) |
 | -7.6 | bottom of the case (20.1 mm total height at the front, 26.6 mm at the back) |
 
 ## Hardware and assembly
 
-- 10 × M3 heat-set inserts, 4 mm long (hole Ø4.0 × 5 mm deep), pressed into the top frame bosses.
-  Practise on `insert_coupon` first: its 5 bosses are copies of the top frame's.
-- 10 × M3 × 12 socket-head cap screws (ISO 4762), from underneath.
+- 10 × M3 heat-set inserts, 3.4 mm installed length (McMaster-Carr 94459A769; hole Ø4.0 × 5 mm deep),
+  pressed into the top frame bosses flush with the boss face. Practise on `insert_coupon` first: its
+  5 bosses are copies of the top frame's.
+- 10 × M3 × 10 socket-head cap screws (ISO 4762, McMaster-Carr 91292A113), from underneath. They reach
+  2.4 mm into the inserts. An M3 × 12 also fits and uses the insert's full length (it ends at 8.9,
+  0.6 mm short of the hole bottom); an M3 × 14 would bottom out.
 - Rubber feet of your choice (the bottom is flat, no recesses).
 
 1. Solder switches to the plate + PCB as usual.

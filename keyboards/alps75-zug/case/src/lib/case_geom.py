@@ -6,7 +6,7 @@ Frame (shared by every part, so the assembly needs no transforms):
 
 Mounting (top mount, sandwich style): the plate is clamped between the top
 frame's bosses (above) and the bottom case's bosses (below) at its 10 M3 holes.
-M3x12 socket-head screws go up from underneath through the bottom case and the
+M3x10 socket-head screws go up from underneath through the bottom case and the
 plate into M3 heat-set inserts in the top frame. The two shells meet below the
 plate (SPLIT_Z): the plate sits in a pocket of the top frame, hidden behind its
 wall, and the bottom case's bosses rise above their rim to reach it. Tightening
@@ -98,16 +98,18 @@ RAMP_BEND_R = 20.0        # rounds the two bends of the profile (~1.7 mm either 
 # ---- Fasteners --------------------------------------------------------------------
 M3_CLEAR_D = 3.4
 M3_HEAD_CBORE_D = 6.5     # ISO 4762 M3 head is 5.5 mm
-INSERT_HOLE_D = 4.0       # M3 x 4 mm heat-set insert (e.g. OD 4.2-4.6 knurl)
-INSERT_HOLE_DEPTH = 5.0   # from the plate top, leaves 2 mm skin under the top surface
+INSERT_HOLE_D = 4.0       # McMaster 94459A769 M3 heat-set insert, 3.4 mm installed length: max hole 4.0
+INSERT_HOLE_DEPTH = 5.0   # from the plate top; the insert fills z 4.5-7.9, the rest takes the displaced melt
 TOP_BOSS_D = 8.0
 BOTTOM_BOSS_UPPER_D = 6.0 # must stay 0.5 mm clear of the PCB edge (holes sit 3.5 mm outside it)
 BOTTOM_BOSS_LOWER_D = 10.0
-BOTTOM_BOSS_STEP_Z = -2.5 # wide section stays 0.9 mm under the PCB bottom
+BOTTOM_BOSS_STEP_Z = PCB_BOTTOM_Z - 0.5                   # -2.1: wide section stays 0.5 mm under the PCB bottom
 # Screw head seat. The counterbore is wider than the upper boss, so a ring of its ceiling lies right
-# under the boss's step: that ring is only BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z thick.
-# M3x12 from here ends at z=8.5, the top end of the 4 mm insert (z 4.5-8.5): all of its thread is used.
-CBORE_TOP_Z = BOTTOM_BOSS_STEP_Z - MIN_WALL               # -3.5
+# under the boss's step: that ring is only BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z thick. That's why the seat
+# has to stay under the PCB, and why the step sits as close under the PCB as it can.
+# M3x10 (McMaster 91292A113) from here ends at z=6.9: 2.4 mm into the 3.4 mm insert (z 4.5-7.9),
+# 2.6 mm short of the hole bottom (z 9.5).
+CBORE_TOP_Z = BOTTOM_BOSS_STEP_Z - MIN_WALL               # -3.1
 RIB_REACH = 6.0           # a hole closer than this to an inner wall gets a rib to that wall
 
 # ---- Openings -----------------------------------------------------------------------
