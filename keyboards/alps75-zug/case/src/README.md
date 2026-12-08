@@ -53,6 +53,7 @@ shells close before paying for metal) and for previewing. The file a cutting ser
 | 3.3 – 4.5 | plate (1.2 mm), in a pocket of the top frame; the bottom case's bosses reach up to 3.3 |
 | 1.5 | seam between the two shells, 1.8 mm below the plate (`SEAM_BELOW_PLATE`), so a gap there never shows the plate |
 | -1.6 – 0 | PCB |
+| -3.5 | screw head seat (`CBORE_TOP_Z`), 1 mm under the step of the bottom bosses (-2.5); an M3 × 12 from here ends at 8.5, the top end of the insert |
 | -4.6 | floor top: 3 mm of air under the PCB (switch pins ~2 mm, diodes ~1.1 mm) |
 | -7.6 | bottom of the case (20.1 mm total height at the front, 26.6 mm at the back) |
 

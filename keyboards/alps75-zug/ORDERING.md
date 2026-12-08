@@ -25,11 +25,14 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   and CPL byte for byte. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
   silkscreen warnings (see `fab/README.md`).
   If the board changes, rerun `fab/export.sh` first.
-- **Case (re-checked 2026-11-21, after the sloped top):** all three STLs are one watertight solid each (0 non-manifold edges):
+- **Case (re-checked 2026-12-07, after the thin-wall fix):** all three STLs are one watertight solid each (0 non-manifold edges):
   top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 10.90 mm
   (to the boss tops; its rim is 9.10 mm tall; unchanged), insert coupon 80.00 × 15.00 × 11.00 mm. The "zug" engraving is 1.0 mm
-  deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM). After any change to
-  `case/src/lib/case_geom.py`, rebuild with `case/src/export_stl.py` (see `case/src/README.md`).
+  deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
+  No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
+  thickness scan of each STL and horizontal sections every 1–2 mm found none. The two spots that triggered the warning
+  are fixed: the counterbore ceilings under the bottom bosses' step, and the sharp inside notches of the engraving.
+  After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/export_stl.py` (see `case/src/README.md`).
 - **Plate:** `plate.step` is one solid, 342.963 × 162.168 × 1.200 mm, and `plate.dxf` has the same
   111 cutouts: 88 switches, 12 stabiliser slots, 10 Ø3.8 M3 holes and the BOOTSEL opening. Narrowest
   cutout: the 2.67 mm stabiliser slots (JLCCNC minimum: 1 mm); narrowest web: 1.88 mm, between the USB

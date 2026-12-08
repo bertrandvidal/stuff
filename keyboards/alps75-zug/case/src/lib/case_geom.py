@@ -29,6 +29,10 @@ from cadgen import srgb
 
 from lib import refs
 
+# JLC3DP's upload check warns about any wall under 0.8 mm. Where a feature below could leave a thin
+# sliver (the counterbore shelf, the engraving), it is held to this.
+MIN_WALL = 1.0
+
 # ---- Vertical stack (Z) -------------------------------------------------------
 PCB_TOP_Z = 0.0
 PCB_BOTTOM_Z = PCB_TOP_Z - refs.PCB_THICKNESS            # -1.6
@@ -94,13 +98,16 @@ RAMP_BEND_R = 20.0        # rounds the two bends of the profile (~1.7 mm either 
 # ---- Fasteners --------------------------------------------------------------------
 M3_CLEAR_D = 3.4
 M3_HEAD_CBORE_D = 6.5     # ISO 4762 M3 head is 5.5 mm
-CBORE_TOP_Z = -3.0        # screw head seat; M3x12 from here ends at z=9.0
 INSERT_HOLE_D = 4.0       # M3 x 4 mm heat-set insert (e.g. OD 4.2-4.6 knurl)
 INSERT_HOLE_DEPTH = 5.0   # from the plate top, leaves 2 mm skin under the top surface
 TOP_BOSS_D = 8.0
 BOTTOM_BOSS_UPPER_D = 6.0 # must stay 0.5 mm clear of the PCB edge (holes sit 3.5 mm outside it)
 BOTTOM_BOSS_LOWER_D = 10.0
 BOTTOM_BOSS_STEP_Z = -2.5 # wide section stays 0.9 mm under the PCB bottom
+# Screw head seat. The counterbore is wider than the upper boss, so a ring of its ceiling lies right
+# under the boss's step: that ring is only BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z thick.
+# M3x12 from here ends at z=8.5, the top end of the 4 mm insert (z 4.5-8.5): all of its thread is used.
+CBORE_TOP_Z = BOTTOM_BOSS_STEP_Z - MIN_WALL               # -3.5
 RIB_REACH = 6.0           # a hole closer than this to an inner wall gets a rib to that wall
 
 # ---- Openings -----------------------------------------------------------------------
@@ -122,6 +129,9 @@ ENGRAVE_FONT = "/System/Library/Fonts/Supplemental/Arial Black.ttf"   # macOS sy
 ENGRAVE_SPAN_KEYS = 2
 ENGRAVE_FRACTION = 1 / 3   # 0 = back edge of the keys, 1 = back edge of the case
 ENGRAVE_DEPTH = 1.0   # JLC3DP's minimum engraved detail: 0.8 mm resin/nylon, 1.0 mm FDM
+# Where a glyph wraps round a sharp spike of panel (the inside corners of z, u and g), the spike
+# tapers to a knife edge. Rounding those corners ends each spike in a MIN_WALL-wide round.
+ENGRAVE_NOTCH_R = MIN_WALL / 2
 
 
 def key_area():
@@ -266,10 +276,20 @@ def _engraving():
     ref = bd.Text(ENGRAVE_TEXT, font_size=10, font_path=ENGRAVE_FONT, align=None)
     size = 10 * ENGRAVE_SPAN_KEYS * U / ref.bounding_box().size.X
     text = bd.Text(ENGRAVE_TEXT, font_size=size, font_path=ENGRAVE_FONT, align=None)
+    text = bd.Sketch([_round_notches(f, ENGRAVE_NOTCH_R) for f in text.faces()])
     bb = text.bounding_box()
     cy = ky1 + ENGRAVE_FRACTION * ((OUTER_Y0 + OUTER_D) - ky1)
     text = bd.Pos(kx1 - bb.max.X, cy - (bb.min.Y + bb.max.Y) / 2, top_z_at(cy) - ENGRAVE_DEPTH) * text   # on the plateau
     return bd.extrude(text, amount=ENGRAVE_DEPTH + 1)
+
+
+def _round_notches(face, radius):
+    """Fillet the corners where a flat face wraps more than 270° round the point, i.e. leaves a
+    spike of less than 90° outside it."""
+    n = 72
+    ring = [bd.Vector(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)) * 0.02 for k in range(n)]
+    notches = [v for v in face.vertices() if sum(face.is_inside(bd.Vector(v) + d) for d in ring) > 0.75 * n]
+    return face.fillet_2d(radius, notches)
 
 
 def make_bottom_case():
