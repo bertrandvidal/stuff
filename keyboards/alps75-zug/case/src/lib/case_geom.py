@@ -33,10 +33,6 @@ from cadgen import srgb
 
 from lib import refs
 
-# JLC3DP's upload check warns about any wall under 0.8 mm. Where a feature below could leave a thin
-# sliver (the counterbore shelf, the engraving), it is held to this.
-MIN_WALL = 1.0
-
 # ---- Vertical stack (Z) -------------------------------------------------------
 PCB_TOP_Z = 0.0
 PCB_BOTTOM_Z = PCB_TOP_Z - refs.PCB_THICKNESS            # -1.6
@@ -164,10 +160,13 @@ ENGRAVE_TEXT = "zug"
 ENGRAVE_FONT = "/System/Library/Fonts/Supplemental/Arial Black.ttf"   # macOS system font (not redistributable)
 ENGRAVE_SPAN_KEYS = 2
 ENGRAVE_FRACTION = 1 / 3   # 0 = back edge of the keys, 1 = back edge of the case
-ENGRAVE_DEPTH = 1.0   # JLC3DP's minimum engraved detail: 0.8 mm resin/nylon, 1.0 mm FDM
+ENGRAVE_DEPTH = 0.4       # milled; reads clearly once bead-blasted and anodized, and leaves 2.1 mm of panel
 # Where a glyph wraps round a sharp spike of panel (the inside corners of z, u and g), the spike
-# tapers to a knife edge. Rounding those corners ends each spike in a MIN_WALL-wide round.
-ENGRAVE_NOTCH_R = MIN_WALL / 2
+# would taper to a knife edge that burrs; rounding those corners ends it in a 1 mm wide round.
+ENGRAVE_NOTCH_R = 0.5
+# The glyphs are pockets cut with a Ø0.6 end mill, so their own corners get its radius. (A Ø1
+# doesn't fit: the g's ear and tail leave too little straight edge beside their corners for R0.5.)
+ENGRAVE_CUTTER_R = 0.3
 
 
 def key_area():
@@ -354,17 +353,19 @@ def _engraving():
     ref = bd.Text(ENGRAVE_TEXT, font_size=10, font_path=ENGRAVE_FONT, align=None)
     size = 10 * ENGRAVE_SPAN_KEYS * U / ref.bounding_box().size.X
     text = bd.Text(ENGRAVE_TEXT, font_size=size, font_path=ENGRAVE_FONT, align=None)
-    text = bd.Sketch([_round_notches(f, ENGRAVE_NOTCH_R) for f in text.faces()])
+    text = bd.Sketch([_round_glyph(f) for f in text.faces()])
     bb = text.bounding_box()
     cy = ky1 + ENGRAVE_FRACTION * ((OUTER_Y0 + OUTER_D) - ky1)
     text = bd.Pos(kx1 - bb.max.X, cy - (bb.min.Y + bb.max.Y) / 2, top_z_at(cy) - ENGRAVE_DEPTH) * text   # on the plateau
     return bd.extrude(text, amount=ENGRAVE_DEPTH + 1)
 
 
-def _round_notches(face, radius):
-    """Fillet the corners where a flat face wraps more than 270° round the point, i.e. leaves a
-    spike of less than 90° outside it."""
-    return face.fillet_2d(radius, [v for v in face.vertices() if _wrap(face, v) > 0.75])
+def _round_glyph(face):
+    """Round a glyph's corners: those that leave a spike of panel under 90° (the glyph wraps more than
+    270° round them) to ENGRAVE_NOTCH_R, then those the cutter can't cut sharp (the glyph wraps less
+    than half way round them) to ENGRAVE_CUTTER_R."""
+    face = face.fillet_2d(ENGRAVE_NOTCH_R, [v for v in face.vertices() if _wrap(face, v) > 0.75])
+    return face.fillet_2d(ENGRAVE_CUTTER_R, [v for v in face.vertices() if _wrap(face, v) < 0.45])
 
 
 def make_bottom_case():
