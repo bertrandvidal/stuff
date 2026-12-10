@@ -14,7 +14,8 @@ ordered (see the risks below).
 v0.3 changes the case (3 mm of air under the PCB instead of 10, a 1.0 mm deep "zug" engraving
 instead of 0.6 mm, the seam between the shells moved 1.8 mm below the plate so the plate sits hidden
 in a pocket of the top frame, and a top frame 1 mm taller that ramps up beside the number and F-rows to a
-back plateau under the F-row keycap skirts), the plate's 10 M3 holes (Ø3.8 instead of Ø3.2, to absorb print error in the case)
+back plateau under the F-row keycap skirts, and stiffening ribs against print warping in both shells,
+with the bottom case 2 mm deeper to fit its floor ribs), the plate's 10 M3 holes (Ø3.8 instead of Ø3.2, to absorb print error in the case)
 and, on the PCB, only the F.Silk legend, which now reads "alps75-zug - v0.3 - 2026".
 The PCB's copper, outline and drills, and the rest of the plate, are unchanged from v0.2.
 
@@ -25,14 +26,17 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   and CPL byte for byte. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
   silkscreen warnings (see `fab/README.md`).
   If the board changes, rerun `fab/export.sh` first.
-- **Case (re-checked 2026-12-08, after raising the screw seat for M3 × 10 screws):** all three STLs are one watertight solid each (0 non-manifold edges):
-  top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 10.90 mm
-  (to the boss tops; its rim is 9.10 mm tall; unchanged), insert coupon 80.00 × 15.00 × 11.00 mm. The "zug" engraving is 1.0 mm
+- **Case (re-checked 2026-12-09, after adding the stiffening ribs and deepening the bottom case 2 mm):** all three STLs are one watertight solid each (0 non-manifold edges):
+  top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 12.90 mm
+  (to the boss tops; its rim is 11.10 mm tall), insert coupon 80.00 × 15.00 × 11.00 mm (unchanged). Volumes: top 102.3 cm³,
+  bottom 219.4 cm³. The "zug" engraving is 1.0 mm
   deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
   No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
   thickness scan of each STL and horizontal sections every 1–2 mm found none (2026-12-07; rerun on 2026-12-08 around
   the raised screw bosses: the thinnest wall there is the 1.0 mm counterbore ceiling). The two spots that triggered the warning
   are fixed: the counterbore ceilings under the bottom bosses' step, and the sharp inside notches of the engraving.
+  Rerun on 2026-12-09 with the ribs (ray-cast scan, ~15 000 / ~23 000 valid samples): thinnest 1.50 mm in the top frame
+  (a ridge between two engraved strokes) and 1.30 mm in the bottom case (the upper boss walls, unchanged).
   After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/export_stl.py` (see `case/src/README.md`).
 - **Plate:** `plate.step` is one solid, 342.963 × 162.168 × 1.200 mm, and `plate.dxf` has the same
   111 cutouts: 88 switches, 12 stabiliser slots, 10 Ø3.8 M3 holes and the BOOTSEL opening. Narrowest
@@ -90,6 +94,12 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
     hole up with a step drill and cutting oil, or file it into a short slot along X.
   - **Side clearance.** The plate has only 0.5 mm to the wall on each side. That is `PLATE_GAP` in
     `case/src/lib/case_geom.py`, a case-only setting, so it can still be widened before ordering the case.
+- **Warping.** JLC3DP's engineering review (2026-12-09) flags both shells as at high risk of deformation
+  and warping: they are long, flat and frame-like. The stiffening ribs (see `case/src/README.md`) reduce the
+  effect, but the flag comes from the size of the parts and won't go away. To go ahead you accept the risk:
+  warping is then no grounds for a reprint. In use, the 10 screws pull each shell against the steel plate and
+  PCB, which takes out most overall bow and twist. What can stay is an uneven seam between screws and a floor
+  that rocks on the desk, so use rubber feet at least 2 mm tall.
 
 ## Not from JLC
 

@@ -18,6 +18,10 @@ Top shape: the AEK's F-row and number-row keycaps sit 2-7 mm higher than the res
 front and beside R2-R5, ramps up beside R1 and R0 to just under the F-row skirts,
 and stays flat from there to the back wall, where "zug" is engraved. The 3 mm top
 panel follows that profile, so the raised part is hollow.
+
+Against print warping: arched ribs under the back plateau and a rounded front inside
+corner in the top frame; in the bottom case, a criss-cross of 2 mm floor ribs (the floor
+sits 2 mm lower to keep 3 mm of air between them and the PCB) and tall ribs behind the PCB.
 """
 from __future__ import annotations
 
@@ -43,11 +47,14 @@ SPLIT_Z = PLATE_BOTTOM_Z - SEAM_BELOW_PLATE               # 1.5, seam between to
 
 # PCB underside to floor. The tallest things under the PCB are the Alps switch pins (~1.7-2 mm
 # through a 1.6 mm board, plus the solder cone) and the SOD-123F diodes (~1.1 mm): 3.0 mm leaves
-# ~1 mm over untrimmed pins, so they need no trimming.
+# ~1 mm over untrimmed pins, so they need no trimming. That air is kept above the floor ribs, so
+# the floor sits FLOOR_RIB_H lower and the ribs can run anywhere under the board.
 AIR_BELOW_PCB = 3.0
 FLOOR_T = 3.0
-FLOOR_TOP_Z = PCB_BOTTOM_Z - AIR_BELOW_PCB                # -4.6
-CASE_BOTTOM_Z = FLOOR_TOP_Z - FLOOR_T                     # -7.6
+FLOOR_RIB_H = 2.0         # criss-cross stiffening ribs on the floor (see "Stiffening ribs" below)
+FLOOR_RIB_T = 2.0
+FLOOR_TOP_Z = PCB_BOTTOM_Z - AIR_BELOW_PCB - FLOOR_RIB_H  # -6.6
+CASE_BOTTOM_Z = FLOOR_TOP_Z - FLOOR_T                     # -9.6
 
 # ---- AEK keycaps (measured) -----------------------------------------------------
 # Heights above the plate TOP, read off side photos of the caps on the real plate (2026-11-21;
@@ -111,6 +118,34 @@ BOTTOM_BOSS_STEP_Z = PCB_BOTTOM_Z - 0.5                   # -2.1: wide section s
 # 2.6 mm short of the hole bottom (z 9.5).
 CBORE_TOP_Z = BOTTOM_BOSS_STEP_Z - MIN_WALL               # -3.1
 RIB_REACH = 6.0           # a hole closer than this to an inner wall gets a rib to that wall
+
+# ---- Stiffening ribs ---------------------------------------------------------------------
+# JLC3DP's review flagged both shells as at high risk of warping (long, flat, frame-like). These
+# ribs stiffen the spots the screws can't pull flat; they don't make the warning go away.
+# Top frame: arched ribs under the back plateau, front to back, PLATEAU_RIBS_PER_SPAN between each
+# pair of neighbouring back bosses. They hang from the panel, stay PLATEAU_RIB_GAP above the plate,
+# and end PLATEAU_RIB_SETBACK behind the key opening so they don't show through it.
+PLATEAU_RIBS_PER_SPAN = 2
+PLATEAU_RIB_T = 2.0
+PLATEAU_RIB_GAP = 1.0           # > MJF height tolerance, so a rib never lands on the plate
+PLATEAU_RIB_SETBACK = 1.0
+PLATEAU_RIB_FOOT = 4.0          # flat length at each end of the arch
+PLATEAU_RIB_CROWN = 3.0         # rib depth left under the panel at the top of the arch
+# Bottom case: a criss-cross of flat ribs (FLOOR_RIB_T x FLOOR_RIB_H) on the floor, two families at
+# +-45 deg, FLOOR_RIB_PITCH apart (measured square to the ribs), wall to wall, symmetric about the
+# case centre. Diagonal ribs resist twist, which ribs along X or Y barely do: in a voxel FE of the tray,
+# +2 mm of wall height alone gave twist x1.39 / bow x1.57 over the old tray, and this lattice on top
+# x1.49 / x1.64, with the floor's middle x1.20 stiffer.
+FLOOR_RIB_PITCH = 38.0   # leaves every rib either well into a boss or >= 6 mm clear of it (no slivers)
+FLOOR_RIB_ANGLE = 45.0
+# Bottom case, behind the PCB (under the plate's back strip, below the plateau): full-height ribs,
+# floor to rim (SPLIT_Z, 1.8 mm under the plate), front to back, at the same X as the top frame's
+# plateau ribs. Each keeps BACK_RIB_PCB_GAP from the PCB outline in plan; a rib too close to the
+# Pico tab is left out.
+BACK_RIB_PCB_GAP = 1.5
+BACK_RIB_MIN_LEN = 15.0
+RIB_ROOT_R = 1.0          # concave fillet where every rib meets the panel, floor or a wall
+FRONT_INNER_FILLET = 2.5  # concave fillet in the top frame's front inside corner (panel underside to wall)
 
 # ---- Openings -----------------------------------------------------------------------
 # Micro-USB plug overmold ~11 x 7 mm centred ~2.3 mm above the PCB top (Pico 1 mm + receptacle).
@@ -242,6 +277,80 @@ def _top_edges(part):
     return outer, opening
 
 
+def _between(values, n):
+    """n evenly spaced positions inside every gap between neighbouring sorted values."""
+    v = sorted(set(round(a, 3) for a in values))
+    return [a + (b - a) * (k + 1) / (n + 1) for a, b in zip(v, v[1:]) for k in range(n)]
+
+
+def _root_fillets(t, r, origin, x_dir, z_dir, length, overlap=0.5):
+    """Concave fillets of radius r on both sides of a rib of thickness t, as one strip.
+    The profile lies in Plane(origin, x_dir, z_dir): u across the rib, v away from the face the rib
+    stands on (v < 0 is inside that face). It is extruded `length` along z_dir."""
+    w = t / 2 + r
+    prof = bd.Pos(0, (r - overlap) / 2) * bd.Rectangle(2 * w, r + overlap)
+    prof -= [bd.Pos(sx * w, r) * bd.Circle(r) for sx in (-1, 1)]
+    return bd.extrude(bd.Plane(origin=origin, x_dir=x_dir, z_dir=z_dir) * prof, amount=length)
+
+
+def _plateau_rib_xs():
+    y_back = max(y for _, y, _ in refs.PLATE_HOLES)
+    return _between([x for x, y, _ in refs.PLATE_HOLES if abs(y - y_back) < 1e-6], PLATEAU_RIBS_PER_SPAN)
+
+
+def _pcb_back_y(x0, x1):
+    """Highest Y of the PCB outline over the plan strip x0..x1 (None if the board isn't there)."""
+    pts = list(refs.PCB_OUTLINE)
+    best = None
+    for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+        lo, hi = max(min(ax, bx), x0), min(max(ax, bx), x1)
+        if lo > hi:
+            continue
+        for x in (lo, hi):
+            y = ay if ax == bx else ay + (by - ay) * (x - ax) / (bx - ax)
+            best = y if best is None else max(best, y)
+    return best
+
+
+def _back_floor_ribs():
+    """Floor-to-rim ribs behind the PCB, under the plateau ribs."""
+    out = []
+    for x in _plateau_rib_xs():
+        m = FLOOR_RIB_T / 2 + BACK_RIB_PCB_GAP
+        y0 = _pcb_back_y(x - m, x + m) + BACK_RIB_PCB_GAP
+        if INNER_Y1 - y0 >= BACK_RIB_MIN_LEN:
+            out.append(_box(x - FLOOR_RIB_T / 2, y0, x + FLOOR_RIB_T / 2, INNER_Y1 + 1, FLOOR_TOP_Z - 0.5, SPLIT_Z))
+            # roots: along the floor (v = +Z), and up the back wall (v = -Y)
+            out.append(_root_fillets(FLOOR_RIB_T, RIB_ROOT_R, (x, y0, FLOOR_TOP_Z), (-1, 0, 0), (0, 1, 0), INNER_Y1 - y0))
+            out.append(_root_fillets(FLOOR_RIB_T, RIB_ROOT_R, (x, INNER_Y1, FLOOR_TOP_Z), (-1, 0, 0), (0, 0, 1),
+                                     SPLIT_Z - FLOOR_TOP_Z))
+    return out
+
+
+def _plateau_ribs():
+    """Arched ribs (in YZ) under the back plateau, between the back bosses."""
+    xs = _plateau_rib_xs()
+    y0 = key_area()[3] + KEY_OPENING_MARGIN + PLATEAU_RIB_SETBACK
+    y1 = INNER_Y1 + 1                                            # 1 mm into the back wall
+    z0 = PLATE_TOP_Z + PLATEAU_RIB_GAP
+    z1 = PLATEAU_Z - TOP_PANEL_T + 0.5                           # 0.5 mm into the panel
+    a = (INNER_Y1 - y0) / 2 - PLATEAU_RIB_FOOT                   # arch half-span
+    b = (PLATEAU_Z - TOP_PANEL_T - PLATEAU_RIB_CROWN) - z0       # arch rise
+    ym = (y0 + INNER_Y1) / 2
+    profile = bd.Rectangle(y1 - y0, z1 - z0, align=(bd.Align.MIN, bd.Align.MIN)) \
+        - bd.Pos(ym - y0, 0) * bd.Ellipse(a, b)
+    profile = bd.Pos(y0, z0) * profile
+    rib = bd.extrude(bd.Plane.YZ * profile, amount=PLATEAU_RIB_T / 2, both=True)
+    panel_z = PLATEAU_Z - TOP_PANEL_T
+    out = []
+    for x in xs:
+        out.append(bd.Pos(x, 0, 0) * rib)
+        # roots: along the panel underside (v = -Z), and down the back wall (v = -Y)
+        out.append(_root_fillets(PLATEAU_RIB_T, RIB_ROOT_R, (x, y0, panel_z), (1, 0, 0), (0, 1, 0), INNER_Y1 - y0))
+        out.append(_root_fillets(PLATEAU_RIB_T, RIB_ROOT_R, (x, INNER_Y1, z0), (-1, 0, 0), (0, 0, 1), panel_z - z0))
+    return out
+
+
 def make_top_frame():
     top = PLATEAU_Z + 1
     frame = _slab(OUTER_W, OUTER_D, OUTER_R, SPLIT_Z, top) & _under_top(0)
@@ -260,6 +369,7 @@ def make_top_frame():
         bosses.append(_cyl(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1))
         bosses += _ribs(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1)
     frame += bosses
+    frame += _plateau_ribs()
     frame -= [_cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH) for x, y, _ in refs.PLATE_HOLES]
 
     frame -= _usb_cut()
@@ -267,9 +377,19 @@ def make_top_frame():
     frame = _fillet_edges(frame, _top_edges(frame)[0], TOP_EDGE_FILLET)
     # the engraving is cut after the fillets
     frame = _fillet_edges(frame, _top_edges(frame)[1], KEY_OPENING_FILLET)
+    frame += _front_inner_fillet()
     frame -= _engraving()
     frame.label = "top_frame"
     return frame
+
+
+def _front_inner_fillet():
+    """Concave fillet along the front inside corner (panel underside to front wall), on the straight
+    run of the wall between the rounded corners. Stiffens the front rail's open L section."""
+    r = FRONT_INNER_FILLET
+    prof = bd.Pos(r / 2 - 0.25, -(r / 2 - 0.25)) * bd.Rectangle(r + 0.5, r + 0.5) - bd.Pos(r, -r) * bd.Circle(r)
+    plane = bd.Plane(origin=(INNER_X0 + INNER_R, INNER_Y0, PANEL_BOTTOM_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    return bd.extrude(plane * prof, amount=INNER_W - 2 * INNER_R)
 
 
 def _engraving():
@@ -305,6 +425,8 @@ def make_bottom_case():
         # ribs stop at the seam: above it the top frame's wall comes down past the boss
         bosses += _ribs(x, y, BOTTOM_BOSS_UPPER_D, FLOOR_TOP_Z - 0.5, SPLIT_Z)
     case += bosses
+    case += _back_floor_ribs()
+    case += _floor_lattice()
     case -= [_cyl(x, y, M3_CLEAR_D, CASE_BOTTOM_Z - 1, PLATE_BOTTOM_Z + 1) for x, y, _ in refs.PLATE_HOLES]
     case -= [_cyl(x, y, M3_HEAD_CBORE_D, CASE_BOTTOM_Z - 1, CBORE_TOP_Z) for x, y, _ in refs.PLATE_HOLES]
     case -= _usb_cut()
@@ -314,6 +436,26 @@ def make_bottom_case():
     case = _fillet_edges(case, outer_bottom, BOTTOM_EDGE_FILLET)
     case.label = "bottom_case"
     return case
+
+
+def _floor_lattice():
+    """Criss-cross floor ribs with root fillets, clipped to the cavity (and 1 mm into the walls)."""
+    t, r, hgt = FLOOR_RIB_T, RIB_ROOT_R, FLOOR_RIB_H
+    w = t / 2 + r
+    prof = bd.Pos(0, (hgt - 0.5) / 2) * bd.Rectangle(t, hgt + 0.5)                 # the rib, 0.5 into the floor
+    prof += bd.Pos(0, (r - 0.5) / 2) * bd.Rectangle(2 * w, r + 0.5) - [bd.Pos(sx * w, r) * bd.Circle(r) for sx in (-1, 1)]
+    half = math.hypot(INNER_W, INNER_D) / 2 + 5                                     # long enough to cross the cavity
+    n = int(half // FLOOR_RIB_PITCH) + 1
+    ribs = []
+    for sign in (1, -1):
+        a = math.radians(FLOOR_RIB_ANGLE) * sign
+        dx, dy = math.cos(a), math.sin(a)                                           # along the rib
+        for k in range(-n, n + 1):
+            ox, oy = PCX - dy * k * FLOOR_RIB_PITCH, PCY + dx * k * FLOOR_RIB_PITCH  # offset square to the rib
+            plane = bd.Plane(origin=(ox - dx * half, oy - dy * half, FLOOR_TOP_Z), x_dir=(-dy, dx, 0), z_dir=(dx, dy, 0))
+            ribs.append(bd.extrude(plane * prof, amount=2 * half))
+    clip = _slab(INNER_W + 2, INNER_D + 2, INNER_R + 1, FLOOR_TOP_Z - 1, FLOOR_TOP_Z + hgt + 1)
+    return (ribs[0] + ribs[1:]) & clip
 
 
 # ---- Insert practice coupon ------------------------------------------------------------

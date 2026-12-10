@@ -5,8 +5,8 @@ Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for P
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath) |
-| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, 3 mm air gap under the PCB, flat bottom |
+| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau and a rounded front inside corner stiffen it (see "Stiffening ribs") |
+| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, a criss-cross of 2 mm floor ribs with 3 mm of air between them and the PCB, 5 tall ribs behind the PCB, flat bottom |
 | `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: an 80 mm strip of the top frame's edge with 5 copies of its insert boss (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
@@ -50,12 +50,36 @@ shells close before paying for metal) and for previewing. The file a cutting ser
 | 12.5 → 19.0 | ramp beside R1 and R0 (Y −28.6 → +9.5), about 10° |
 | 12.5 | top of the frame at the front and beside R2–R5, 0.4 mm under their skirts (`CASE_TOP_Z`) |
 | 9.5 – 12.5 | top panel (3 mm), 5 mm above the plate at the front; it follows the ramp, so under the plateau it is at 16.0 – 19.0 |
+| 5.5 – 16.0 | arched ribs under the plateau; their feet stop 1.0 mm above the plate (`PLATEAU_RIB_GAP`) |
 | 3.3 – 4.5 | plate (1.2 mm), in a pocket of the top frame; the bottom case's bosses reach up to 3.3 |
 | 1.5 | seam between the two shells, 1.8 mm below the plate (`SEAM_BELOW_PLATE`), so a gap there never shows the plate |
 | -1.6 – 0 | PCB |
 | -3.1 | screw head seat (`CBORE_TOP_Z`), 1 mm under the step of the bottom bosses (-2.1, 0.5 mm under the PCB); an M3 × 10 from here ends at 6.9, 2.4 mm into the 3.4 mm insert (4.5 – 7.9) |
-| -4.6 | floor top: 3 mm of air under the PCB (switch pins ~2 mm, diodes ~1.1 mm) |
-| -7.6 | bottom of the case (20.1 mm total height at the front, 26.6 mm at the back) |
+| -4.6 | top of the floor ribs: 3 mm of air under the PCB (switch pins ~2 mm, diodes ~1.1 mm) |
+| -6.6 | floor top, carrying the 2 mm criss-cross ribs (`FLOOR_RIB_H`) |
+| -9.6 | bottom of the case (22.1 mm total height at the front, 28.6 mm at the back) |
+
+## Stiffening ribs
+
+JLC3DP's engineering review (2026-12-09) flagged both shells as at high risk of warping: they are long,
+flat and frame-like. Nothing short of splitting them makes that flag go away. When the shells are screwed
+to the plate, the screws pull out overall bow and twist. The ribs stiffen what the screws can't reach:
+
+- **Top frame:** 6 arched ribs, 2 mm thick, under the back plateau, 2 between each pair of back bosses. They
+  run from 1 mm behind the key opening into the back wall, and their feet stop 1.0 mm above the plate, so
+  the plate still rests only on the bosses. There is also a 2.5 mm rounded fill in the front inside corner,
+  where the panel meets the wall.
+- **Bottom case:** a criss-cross of 2 × 2 mm ribs at ±45°, 38 mm apart, from wall to wall. The floor sits
+  2 mm lower, so the PCB keeps 3 mm of air above the ribs and the ribs can run anywhere under it. A 38 mm
+  pitch leaves every rib either well into a boss or at least 6 mm clear of it. 5 tall ribs (floor to rim)
+  run front to back behind the PCB, at the same X as the top frame's ribs.
+- Every rib has 1 mm rounded roots (`RIB_ROOT_R`).
+
+A voxel FE comparison of the simplified tray (2026-12-09, PA12, scratch study, not in the repo) gave
+these stiffness gains over the old 10.9 mm tray: twist ×1.49, lengthwise bow ×1.64, and the floor's middle
+×1.20. The 2 mm of extra wall height accounts for most of the twist and bow gain (×1.39 and ×1.57 alone).
+Diagonal ribs are the layout that adds stiffness against twist. Ribs along X or Y add almost none. That
+comparison is a stiffness comparison: some MJF warp comes from uneven cooling, which stiffness doesn't fight.
 
 ## Hardware and assembly
 
@@ -65,7 +89,7 @@ shells close before paying for metal) and for previewing. The file a cutting ser
 - 10 × M3 × 10 socket-head cap screws (ISO 4762, McMaster-Carr 91292A113), from underneath. They reach
   2.4 mm into the inserts. An M3 × 12 also fits and uses the insert's full length (it ends at 8.9,
   0.6 mm short of the hole bottom); an M3 × 14 would bottom out.
-- Rubber feet of your choice (the bottom is flat, no recesses).
+- Rubber feet of your choice, at least 2 mm tall so a slightly warped floor doesn't rock (the bottom is flat, no recesses).
 
 1. Solder switches to the plate + PCB as usual.
 2. Lay the top frame face-down on a towel, keycaps off, and drop the plate + PCB into it switches-first, with

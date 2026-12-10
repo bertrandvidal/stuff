@@ -8,7 +8,7 @@ top's fit against the real F-row and number-row keycaps).
 | Model | Output | What it is |
 | --- | --- | --- |
 | `case_top_left.py` | `STEP/case_top_left.step` | Top frame, x <= 64.91 (87.5 x 169.2 x 17.5 mm: 11.0 mm at the front, 17.5 mm at the back plateau) |
-| `case_bottom_left.py` | `STEP/case_bottom_left.step` | Bottom case, x <= 64.91 (87.5 x 169.2 x 10.9 mm) |
+| `case_bottom_left.py` | `STEP/case_bottom_left.step` | Bottom case, x <= 64.91 (87.5 x 169.2 x 12.9 mm) |
 | `export_stl.py` | `STL/case_top_left.stl`, `STL/case_bottom_left.stl` | **Print files** for both (watertight, same exporter as the case's) |
 
 Nothing is copied from the case: `proto/left_quarter.py` calls `make_top_frame()` and
