@@ -6,12 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 alps75-zug: a 75 % keyboard (88 keys) rebuilt from an Apple Extended Keyboard II. It reuses the AEK's
 Alps SKCM switches, caps and plate-mount stabilisers on a new KiCad PCB with a Raspberry Pi Pico (RP2040),
-a laser-cut 1.2 mm plate and a 3D-printed sandwich case, and runs QMK/VIA firmware. The current revision
+a laser-cut 1.2 mm plate and a sandwich case, and runs QMK/VIA firmware. The current revision
 is **v0.3**. Everything is ordered from JLC (PCB + diode assembly, case, plate); `ORDERING.md` covers
 the orders and the last-verified numbers. The firmware has not run on hardware yet.
 
-Git root is `~/github/stuff`, a monorepo; this project is `keyboards/alps75-zug/`. Work on the
-`alps75-zug` branch.
+Git root is `~/github/stuff`, a monorepo; this project is `keyboards/alps75-zug/`. The `alps75-zug`
+branch has the 3D-printed case. **This branch, `alps75-zug-alu`, has the CNC-machined 6061-T6 aluminium
+case** (tapped M3 threads instead of heat-set inserts, 2.5 mm walls, flat pockets inside); the PCB,
+plate and firmware are the same. Work on `alps75-zug-alu` for the aluminium case.
 
 ## Folders
 
@@ -26,7 +28,7 @@ Git root is `~/github/stuff`, a monorepo; this project is `keyboards/alps75-zug/
 | `fab/` | PCB fab outputs (gerbers, zip, drill files, DRC report, JLC BOM/CPL) and the scripts that make them. `fab/README.md` documents the board |
 | `case/src/` | cadgen/build123d case models. `lib/case_geom.py` holds every dimension; `lib/refs.py` is **generated** |
 | `case/tools/` | `extract_refs.py`: regenerates `lib/refs.py` |
-| `case/{STEP,STL,DXF}/` | Committed case outputs. The files uploaded for fab are `STL/case_*.stl` and `STEP/plate.step` + `DXF/plate.dxf` |
+| `case/{STEP,STL,DXF}/` | Committed case outputs. The files uploaded for fab are `STEP/case_top.step` + `STEP/case_bottom.step` (CNC) and `STEP/plate.step` + `DXF/plate.dxf`. The STLs are only for previews and test prints |
 | `case/tmp/` | Gitignored scratch (cadgen render-job JSONs, cutaway scripts) |
 | `firmware/` | QMK keyboard definition, VIA JSON, and tools. `firmware/README.md` covers setup, build and flashing |
 | `pics/` | Renders and screenshots; names are tagged with the version (`case-dims-v0.2-*.png`) |
@@ -91,7 +93,9 @@ Anything beyond them is a regression.
 For the case, render the output and look at it:
 `~/.venvs/cadgen/bin/cadgen snapshot case/STEP/assembly.step out.png`
 (`--mode section` gives a STEP cross-section; `--job file.json` runs a batch of render jobs).
-`export_stl.py` prints each STL's bounding box. Compare it with the sizes recorded in `ORDERING.md`.
+Validate both shells (`cadgen step inspect validate STEP/case_top.step`, same for `case_bottom`) and run
+`cadgen step inspect interfere STEP/assembly.step --tolerance 0.01`; both must PASS. Compare the shells'
+bounding boxes and volumes with the numbers recorded in `ORDERING.md`.
 
 ## Regenerating outputs
 
@@ -119,6 +123,7 @@ $PY src/export_stl.py      # STL/case_top.stl, case_bottom.stl, plate.stl
   Rerun it after any change to `lib/case_geom.py`.
 - The STLs must come from `export_stl.py` (build123d's exporter), **not** from a cadgen `@stl` model.
   cadgen's mesher leaves open edges in both shells, and print services reject non-watertight meshes.
+  (The machined case is ordered from the STEP files; the STLs are for previews and test prints.)
 - The "zug" engraving needs macOS's `/System/Library/Fonts/Supplemental/Arial Black.ttf` (`ENGRAVE_FONT`
   in `lib/case_geom.py`). It isn't in the repo because it can't be redistributed.
 
@@ -138,11 +143,12 @@ $PY src/export_stl.py      # STL/case_top.stl, case_bottom.stl, plate.stl
   the F.Silk legend `alps75-zug - v0.3 - 2026`; `fab/README.md`; `ORDERING.md` (the header and what changed);
   `firmware/keyboards/alps75_zug/readme.md` ("Hardware Supported"); and the `pics/` screenshot names.
 - `fab/README.md`, `case/src/README.md` (the Z stack table) and `ORDERING.md` ("Before uploading") record
-  verified numbers: board size, hole counts, DRC summary, STL and plate bounding boxes, engraving depth.
+  verified numbers: board size, hole counts, DRC summary, case and plate bounding boxes, case weights,
+  tapped-hole depths, engraving depth.
   Update them in the same change that makes them stale.
 
 ## Git conventions
 
-- Commit directly on `alps75-zug`. No worktrees unless asked.
+- Commit directly on the branch you're on (`alps75-zug-alu` for the aluminium case). No worktrees unless asked.
 - One change per commit, in the imperative (e.g. `Deepen the "zug" engraving to 1.0 mm`).
 - Regenerated outputs are committed too, usually as their own follow-up commit (`Regenerate the fab outputs for v0.3`).

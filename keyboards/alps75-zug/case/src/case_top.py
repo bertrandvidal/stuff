@@ -1,4 +1,4 @@
-"""Top frame of the alps75-zug case (print in PC or ABS, top face up is NOT recommended: print upside down)."""
+"""Top frame of the alps75-zug case (CNC-machined 6061-T6, in two setups: seam face, then top face)."""
 from cadgen import srgb, step
 
 from lib.case_geom import make_top_frame

@@ -27,7 +27,7 @@ $PY src/export_stl.py            # the STLs for the slicer; always rebuilds
 
 At an exact quarter of the width, x = 65.26. No boss is near it: the nearest plate holes are
 at x = -15.08 (the left wall) and x = 96.57 (middle-left), and `proto/left_quarter.py` asserts
-the cut stays 2.5 mm clear of every boss, since half a boss can't take an insert or a screw.
+the cut stays 2.5 mm clear of every boss, since half a boss can't take a thread or a screw.
 The piece keeps 3 whole screw points along the left wall, which checks the hole spacing in Y
 against a real plate. It does not check the spacing in X: that needs the middle-left holes, which
 the earlier left-third piece (cut at x = 104.07) kept.
@@ -39,12 +39,13 @@ the earlier left-third piece (cut at x = 104.07) kept.
   need supports on the visible ramp and front bezel; upright, the supports stay on hidden faces (under
   the panel and the boss ends). **Bottom case floor down.**
 - Both pieces are 87.1 x 167.8 mm: they fit any bed of 180 x 180 mm or more.
-- PLA or PETG is fine for a fit test; the M3 heat-set inserts go into PLA and PETG too.
+- PLA or PETG is fine for a fit test. The top frame's holes are the aluminium case's Ø2.5 tap drills: an M3
+  screw cuts its own thread in plastic, so no inserts are needed.
 - The slicer centres the pieces; their coordinates in the STL are the case's (x from -21.9).
 
 ## What a print does and doesn't tell you
 
 FDM prints holes a little undersize and outer walls a little oversize, and it shrinks differently
-from the final PC/ABS or resin part. Use this piece to check positions and clearances (screw holes
+from the final machined aluminium part. Use this piece to check positions and clearances (screw holes
 against the plate, the USB plug against its cutout, the Pico under the solid bezel, the plate edge
 against the walls, the switch pins above the floor), not fine tolerances.

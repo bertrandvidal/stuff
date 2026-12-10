@@ -2,7 +2,8 @@
 
 A 75% Alps-mount keyboard built around a Raspberry Pi Pico, designed to be
 rebuilt from an Apple Extended Keyboard II: AEK switches, AEK caps and AEK
-plate-mount stabilisers on a new PCB, plate and 3D-printed case.
+plate-mount stabilisers on a new PCB, plate and case (3D-printed, or machined
+aluminium on the `alps75-zug-alu` branch).
 
 * Keyboard Maintainer: [bertrandvidal](https://github.com/bertrandvidal)
 * Hardware Supported: alps75-zug PCB rev 0.1–0.3, Raspberry Pi Pico (RP2040), micro-USB

@@ -1,39 +1,49 @@
-# alps75-zug v0.3 — ordering from JLC
+# alps75-zug v0.3 — ordering from JLC (aluminium case)
+
+This is the `alps75-zug-alu` branch: the case is **CNC-machined from 6061-T6 aluminium** instead of
+3D-printed. The PCB and plate orders are the same as on `alps75-zug` (both already placed).
 
 Three orders, all under the same JLCPCB account, independent of each other:
 
 | What | Where | Upload | Status (2026-10-03) |
 | --- | --- | --- | --- |
 | PCB + 88 diodes assembled | [jlcpcb.com](https://jlcpcb.com) | `fab/alps75-zug-gerbers.zip`, then `fab/alps75-zug-bom-jlc.csv` + `fab/alps75-zug-cpl-jlc.csv` | **Ordered:** 5 PCBs with assembly |
-| Case: top frame + bottom case | [jlc3dp.com](https://jlc3dp.com) | `case/STL/case_top.stl`, `case/STL/case_bottom.stl` | Not ordered yet |
+| Case: top frame + bottom case, CNC-machined 6061-T6 | [jlccnc.com](https://jlccnc.com/cnc-machining) — CNC Machining | `case/STEP/case_top.step`, `case/STEP/case_bottom.step` (+ the [machining notes](#machining-notes-what-a-2d-drawing-would-carry)) | Not ordered yet, **no quote yet** |
 | Plate (1.2 mm sheet metal) | [jlccnc.com](https://jlccnc.com) — Sheet Metal | `case/STEP/plate.step` (+ `case/DXF/plate.dxf` as the 2D reference) | **Ordered:** 1 plate |
 
 The PCB and plate orders fix the v0.3 board and plate files. Only the case can still change before it's
 ordered (see the risks below).
 
-v0.3 changes the case (3 mm of air under the PCB instead of 10, a 1.0 mm deep "zug" engraving
-instead of 0.6 mm, the seam between the shells moved 1.8 mm below the plate so the plate sits hidden
-in a pocket of the top frame, and a top frame 1 mm taller that ramps up beside the number and F-rows to a
-back plateau under the F-row keycap skirts), the plate's 10 M3 holes (Ø3.8 instead of Ø3.2, to absorb print error in the case)
-and, on the PCB, only the F.Silk legend, which now reads "alps75-zug - v0.3 - 2026".
-The PCB's copper, outline and drills, and the rest of the plate, are unchanged from v0.2.
+v0.3 changes the case (3 mm of air under the PCB instead of 10, the seam between the shells moved 1.8 mm
+below the plate so the plate sits hidden in a pocket of the top frame, and a top frame 1 mm taller that ramps
+up beside the number and F-rows to a back plateau under the F-row keycap skirts), the plate's 10 M3 holes
+(Ø3.8 instead of Ø3.2, to absorb print error in a printed case) and, on the PCB, only the F.Silk legend,
+which now reads "alps75-zug - v0.3 - 2026". The PCB's copper, outline and drills, and the rest of the plate,
+are unchanged from v0.2.
 
-## Before uploading — checked 2026-09-30
+The aluminium case keeps the printed one's shape and stack, with these changes for machining: M3 threads
+tapped into the top frame instead of heat-set inserts, and M3 × 12 screws instead of M3 × 10; 2.5 mm walls,
+panel and floor instead of 3 mm, and 0.3 mm from the plate to the wall instead of 0.5 mm; the USB opening
+split into a notch in each shell, open at the seam; bosses merged into the walls with R3 fillets instead of
+ribs; flat pocket ceilings under the ramp and the plateau; R2 key-opening corners; a 0.4 mm engraving.
+
+## Before uploading — checked 2026-09-30 (PCB, plate) and 2026-12-09 (case)
 
 - **PCB (re-exported 2026-09-27 for the v0.3 legend):** `fab/export.sh` rerun on a copy of the board
   reproduces every committed gerber and drill file (only the creation-date lines differ), and the BOM
   and CPL byte for byte. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
   silkscreen warnings (see `fab/README.md`).
   If the board changes, rerun `fab/export.sh` first.
-- **Case (re-checked 2026-12-08, after raising the screw seat for M3 × 10 screws):** all three STLs are one watertight solid each (0 non-manifold edges):
-  top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 10.90 mm
-  (to the boss tops; its rim is 9.10 mm tall; unchanged), insert coupon 80.00 × 15.00 × 11.00 mm. The "zug" engraving is 1.0 mm
-  deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
-  No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
-  thickness scan of each STL and horizontal sections every 1–2 mm found none (2026-12-07; rerun on 2026-12-08 around
-  the raised screw bosses: the thinnest wall there is the 1.0 mm counterbore ceiling). The two spots that triggered the warning
-  are fixed: the counterbore ceilings under the bottom bosses' step, and the sharp inside notches of the engraving.
-  After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/export_stl.py` (see `case/src/README.md`).
+- **Case (checked 2026-12-09, aluminium):** `case_top.step` and `case_bottom.step` are one valid, closed solid
+  each (`cadgen step inspect validate`: PASS), and the assembly with the plate, PCB and keycaps has no
+  interpenetration (`cadgen step inspect interfere STEP/assembly.step --tolerance 0.01`: PASS).
+  Top frame 348.56 × 167.77 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), 91.37 cm³;
+  bottom case 348.56 × 167.77 × 10.40 mm (to the boss tops; its rim is 8.60 mm tall), 163.30 cm³.
+  **Weights in 6061 (2.70 g/cm³): 247 g + 441 g = 688 g**, plus the 45.18 cm³ stainless plate (~360 g).
+  Measured on the solids: the plate has 0.300 mm to the wall on all four sides; the PCB is 0.50 mm from the
+  bottom case; the tap drills end at z 10.95, 1.55 mm under the front bezel's top; the counterbore seats are at
+  z −3.0; each USB notch spans y 16.35–29.35, z 1.5–6.8 (top) and −2.2–1.5 (bottom); the engraving is 0.4 mm deep.
+  After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/assembly.py` (see `case/src/README.md`).
 - **Plate:** `plate.step` is one solid, 342.963 × 162.168 × 1.200 mm, and `plate.dxf` has the same
   111 cutouts: 88 switches, 12 stabiliser slots, 10 Ø3.8 M3 holes and the BOOTSEL opening. Narrowest
   cutout: the 2.67 mm stabiliser slots (JLCCNC minimum: 1 mm); narrowest web: 1.88 mm, between the USB
@@ -54,17 +64,50 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
    cathode band must sit on pad 1 (the bar on the B.Silk outline). Details in `fab/README.md`.
 6. Approve the placement when JLCPCB asks (step 3's "confirm" option), before they solder.
 
-## 2. Case — jlc3dp.com
+## 2. Case — jlccnc.com (CNC machining)
 
-1. **3D Printing → Upload** `case/STL/case_top.stl` and `case/STL/case_bottom.stl` (one part per file, mm).
-2. **Process / material — recommended: MJF, PA12-HP nylon** (black if the dye option is offered).
-   | Process | Fits 350 × 169 mm? | Heat-set inserts | Surface |
-   | --- | --- | --- | --- |
-   | **MJF PA12** | yes (max 370 × 276 mm) | yes, melt in well | fine grain, no support marks |
-   | SLA resin | yes (max 780 × 780 mm) | **no** — resin doesn't melt; they'd have to be glued in | smoothest |
-   | FDM ABS | yes (max 580 × 480 mm) | yes | visible layer lines; large flat parts warp |
-   | SLS nylon | **no** — max 350 × 350 mm, 0.04 mm margin | — | — |
-3. The top-frame bosses carry tapped M3 threads (Ø2.5 tap drill × 5.7 mm, thread 5.0 mm deep), not inserts.
+1. **CNC Machining → Upload** `case/STEP/case_top.step` and `case/STEP/case_bottom.step`, one part each,
+   quantity 1. Upload the **STEP files, not the STLs**: a machinist programs from the exact surfaces, and a
+   mesh loses the hole and corner geometry. Both parts are 348.6 × 167.8 mm (JLCCNC lists 1100 × 600 × 500 mm
+   as its CNC limit).
+2. **Material: aluminium 6061-T6.**
+3. **Finish: bead blast, then anodize** (type II; the colour is a free choice). Put these in the order remarks
+   (or on the drawing):
+   - **mask the 10 tapped holes** in the top frame (or tap them after anodizing), so the threads stay to size
+     and the screws make bare-metal contact;
+   - **leave one masked, unanodized ESD pad** on the bottom case: about 6 × 10 mm on the top face of the floor
+     at x −18…−12, y 2…12 (the case frame of `case/src/README.md`: just in front of the USB opening, between
+     the left wall and the PCB's edge). A short lead from there to the Pico's GND or the USB shield grounds the
+     case; anodizing is an insulator, so without it the case floats;
+   - **break all sharp edges C0.2–0.3**; the seam faces (z 1.5) and the boss faces that clamp the plate stay
+     flat, only their edges are broken.
+4. Threads and tolerances: see the machining notes below. If the quote form has a thread option, select M3 for
+   the 10 holes in `case_top`; otherwise put the notes in the remarks, or make a 2D drawing from them.
+5. **Price: not quoted yet.** Expect very roughly **$250–600 for the pair** (6061, ~350 × 170 mm stock,
+   two setups per part, bead blast + anodize), before shipping. Most of it is stock and machining time for the
+   two pockets; get a real quote before committing to this variant.
+
+### Machining notes (what a 2D drawing would carry)
+
+Units mm; coordinates in the case frame (X/Y the plate frame, Z = 0 at the PCB top). Material 6061-T6.
+General tolerances ISO 2768-m, except where noted.
+
+- **Top frame, `case_top.step` — 10 tapped holes, M3 × 0.5-6H,** at the 10 plate-hole positions
+  (`lib/refs.py`: x −15.082 / 96.573 / 208.227 / 319.882, y −111.263 / −34.179 / 42.905), drilled up from
+  the boss faces at z 4.5 (the faces that clamp the plate, machined from the seam side):
+  - tap drill **Ø2.5, 5.7 deep** to full diameter (118° point, tip 6.45 from the face, z 10.95);
+  - **thread 5.0 deep min**, full thread (z 4.5–9.5). Only 0.7 mm of runout is left for the tap: use a
+    bottoming tap or thread-mill. Don't drill deeper: at the 6 front and side bosses the top surface is
+    8.0 above the boss face, and 1.55 mm of metal is left over the drill point.
+- **Bottom case, `case_bottom.step` — 10 × Ø3.4 through**, counterbored **Ø6.5 × 4.1 deep** from the bottom
+  face (seat at z −3.0), for ISO 4762 M3 heads.
+- **Fits that matter:** the plate pocket in the top frame, 343.56 × 162.77 (R4.3 corners), for the 342.96 ×
+  162.17 laser-cut plate: hold it to ±0.1 (tighter than 2768-m's ±0.3 at this length). The plate is clamped
+  between the top frame's boss faces and the bottom case's boss tops while the shells meet at the seam:
+  top frame seam face → boss faces **3.00**, bottom case seam face → boss tops **1.80**, hold both to ±0.02.
+- **Inside corners:** pockets R3 (Ø6 end mill, up to 15 mm deep under the plateau), key opening R2 (Ø4),
+  engraving R0.3 (Ø0.6, 0.4 deep). Each part machines from its two faces only (2 setups); the USB notch in
+  each shell is open at the seam face.
 
 ## 3. Plate — jlccnc.com (Sheet Metal)
 
@@ -77,20 +120,26 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
 
 ## Risks to decide on before paying
 
-- **Printed-case tolerance vs the metal plate.** JLC3DP quotes ± 0.4 % above 100 mm for nylon/FDM
-  (± 0.3 % for resin): up to ± 1.4 mm over the case's 344 mm inner width. Typical prints do better than
-  the quoted limit, but it isn't guaranteed.
-  - **Screw holes.** The plate's Ø3.8 holes leave 0.4 mm of play per side around an M3 screw, so they
-    absorb about 0.8 mm (0.24 %) of error in the boss spacing across the 335 mm between the end holes.
-    If a screw doesn't drop in, don't force it (that strains the nylon bosses and the inserts): open the
-    hole up with a step drill and cutting oil, or file it into a short slot along X.
-  - **Side clearance.** The plate has only 0.5 mm to the wall on each side. That is `PLATE_GAP` in
-    `case/src/lib/case_geom.py`, a case-only setting, so it can still be widened before ordering the case.
+- **Price.** No quote yet; the $250–600 above is an estimate. A machined case costs several times the
+  printed one (`alps75-zug` branch).
+- **Plate thickness vs the seam.** The shells meet at the seam exactly when the plate is 1.20 mm thick. The
+  plate is a stainless sheet with its own thickness tolerance: thicker, and the seam stays open by the
+  difference; thinner, and the plate rattles between the bosses. Measure the delivered plate before ordering
+  the case. A rubber washer under the plate at each screw (lower the bottom bosses to suit) or a deliberate
+  seam gap would make one contact the only hard stop.
+- **Plate side clearance: 0.3 mm a side** (`PLATE_GAP`). The plate is laser-cut to ±0.1 mm (JLCCNC); with the
+  pocket held to ±0.1 it always fits. The screws, not the walls, locate the plate: the Ø3.8 plate holes leave
+  0.4 mm of play round each M3 screw, far more than machining error.
+- **Threads in aluminium.** Don't overtighten (a 2.5 mm hex key by hand is plenty). A stripped hole can be
+  repaired with an M3 wire thread insert (Helicoil).
+- **Hollow sound.** A hollow metal case under a steel plate can ring. A 1 mm foam sheet on the floor is an
+  option (the switch pins take ~2 of the 3 mm under the PCB).
 
 ## Not from JLC
 
 Raspberry Pi Pico, 88 Alps SKCM / Matias switches, Alps AEK stabilisers, keycaps,
-10 × M3 × 12 socket-head screws (ISO 4762), rubber feet, a micro-USB cable.
+10 × M3 × 12 socket-head screws (ISO 4762), rubber feet, a micro-USB cable, a short wire (ground lead from
+the Pico's GND to the ESD pad).
 
 Fasteners:
 
@@ -107,8 +156,6 @@ Fasteners:
 ## Sources
 
 [JLCPCB PCBA capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) ·
-[JLC3DP design guidelines](https://jlc3dp.com/help/article/3d-printing-design-guideline) ·
-[JLC3DP materials](https://jlc3dp.com/help/article/3d-printing-materials-choosing-guideline) ·
-[JLC3DP threaded-insert service](https://jlc3dp.com/help/article/threaded-insert-service) ·
+[JLCCNC CNC machining](https://jlccnc.com/cnc-machining) (6061, bead blasting, anodizing, 1100 × 600 × 500 mm limit) ·
 [JLCCNC sheet metal](https://jlccnc.com/sheet-metal-fabrication) ·
 [JLCCNC sheet-metal ordering](https://jlccnc.com/help/article/how-to-place-a-sheet-metal-order)

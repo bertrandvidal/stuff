@@ -1,4 +1,4 @@
-"""Bottom case of the alps75-zug case (print in PC or ABS, floor down)."""
+"""Bottom case of the alps75-zug case (CNC-machined 6061-T6, in two setups: seam face, then bottom face)."""
 from cadgen import srgb, step
 
 from lib.case_geom import make_bottom_case
