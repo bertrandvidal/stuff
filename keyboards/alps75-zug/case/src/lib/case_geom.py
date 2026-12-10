@@ -17,8 +17,11 @@ hangs from the plate by its soldered switches and touches nothing else.
 Top shape: the AEK's F-row and number-row keycaps sit 2-7 mm higher than the rest
 (their skirts are cut at an angle, back higher). So the top frame is flat at the
 front and beside R2-R5, ramps up beside R1 and R0 to just under the F-row skirts,
-and stays flat from there to the back wall, where "zug" is engraved. The 2.5 mm top
-panel follows that profile, so the raised part is hollow.
+and stays flat from there to the back wall, where "zug" is engraved. Underneath,
+every hidden face is flat, so the frame machines from two sides with no 3D surfacing
+inside: the pocket ceiling is 2.5 mm under the top at the front and stays there under
+the ramp (whose sides are solid), then steps up to 2.5 mm under the back plateau,
+behind a 2.5 mm lip along the key opening's back edge.
 """
 from __future__ import annotations
 
@@ -95,6 +98,11 @@ PLATEAU_GAP = 0.8
 PLATEAU_ABOVE_PLATE = AEK_ROWS[0][0] - PLATEAU_GAP       # 14.5
 PLATEAU_Z = PLATE_TOP_Z + PLATEAU_ABOVE_PLATE             # 19.0
 RAMP_BEND_R = 20.0        # rounds the two bends of the profile (~1.7 mm either side of each)
+# The hollow under the plateau: a flat pocket TOP_PANEL_T under its top, starting PLATEAU_LIP behind
+# the key opening. The lip that leaves along the opening's back edge reaches down to PANEL_BOTTOM_Z,
+# and the pocket's front edge lies past the ramp's upper bend, so the panel is TOP_PANEL_T thick there.
+PLATEAU_LIP = 2.5
+PLATEAU_POCKET_Z = PLATEAU_Z - TOP_PANEL_T                # 16.5
 
 # ---- Fasteners --------------------------------------------------------------------
 # M3 x 12 socket-head cap screws (ISO 4762) go up from counterbores in the bottom case, through its
@@ -285,6 +293,15 @@ def _under_top(drop):
     return bd.Pos(OUTER_X0 - 1, 0, 0) * bd.extrude(bd.Plane.YZ * profile, amount=OUTER_W + 2, dir=(1, 0, 0))
 
 
+def _plateau_pocket():
+    """Plan of the pocket under the back plateau: the inside of the walls behind the lip."""
+    y0 = key_area()[3] + KEY_OPENING_MARGIN + PLATEAU_LIP
+    ra, rb = _ramp_ys()
+    bend = RAMP_BEND_R * math.tan(math.atan((PLATEAU_Z - CASE_TOP_Z) / (rb - ra)) / 2)   # half the bend's run
+    assert y0 >= rb + bend, "the plateau pocket reaches under the ramp's upper bend"
+    return _inner() & _rect(INNER_X0 - 1, y0, INNER_X1 + 1, INNER_Y1 + 1)
+
+
 def _top_edges(part):
     """Edges where the top surface meets a wall, split into (outer edges, key-opening edges)."""
     faces = [f for f in part.faces() if f.center().Z > PANEL_BOTTOM_Z + 0.1 and f.normal_at().Z > 0.3]
@@ -306,10 +323,12 @@ def _top_edges(part):
 def make_top_frame():
     top = PLATEAU_Z + 1
     frame = _slab(OUTER_W, OUTER_D, OUTER_R, SPLIT_Z, top) & _under_top(0)
-    # Hollow under the panel, cut from the seam face: the plate's pocket, then round the boss lugs.
+    # Hollow under the panel, cut from the seam face in flat-ceilinged levels: the plate's pocket, then
+    # round the boss lugs up to the front panel (also under the ramp), then up under the plateau.
     frame -= _slab(INNER_W, INNER_D, INNER_R, SPLIT_Z - 1, PLATE_TOP_Z)
     lugs = [_lug(x, y, TOP_BOSS_D) for x, y, _ in refs.PLATE_HOLES]
-    frame -= _pocket(_inner(), lugs, SPLIT_Z - 1, top) & _under_top(TOP_PANEL_T)
+    frame -= _pocket(_inner(), lugs, SPLIT_Z - 1, PANEL_BOTTOM_Z)
+    frame -= _pocket(_plateau_pocket(), lugs, SPLIT_Z - 1, PLATEAU_POCKET_Z)
 
     kx0, ky0, kx1, ky1 = key_area()
     m = KEY_OPENING_MARGIN
