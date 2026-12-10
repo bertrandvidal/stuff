@@ -125,7 +125,14 @@ CBORE_TOP_Z = PLATE_TOP_Z + SCREW_ENGAGEMENT - SCREW_L    # -3.0
 assert PLATE_TOP_Z + TAP_DRILL_DEPTH + TAP_DRILL_TIP <= CASE_TOP_Z - TAP_MIN_METAL, "tap drill breaks through the front bezel"
 assert CBORE_TOP_Z + SCREW_L <= PLATE_TOP_Z + THREAD_DEPTH - 0.5, "screw runs past the full thread"
 assert BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z >= 0.5, "counterbore ceiling too thin under the boss step"
-RIB_REACH = 6.0           # a hole closer than this to an inner wall gets a rib to that wall
+
+# ---- Machining ------------------------------------------------------------------------
+# The shells' hidden insides are pockets cut from the seam face, each a flat-ceilinged prism. A boss
+# near a wall is merged into it as a lug (the boss plus a boss-wide strip out to the wall), so no
+# slot narrower than a cutter is left between them, and every inside vertical corner of a pocket gets
+# the radius an end mill leaves.
+LUG_REACH = 6.0           # a hole closer than this to an inner wall (all 10 are 4.3 mm away) merges its boss into it
+POCKET_CORNER_R = 3.0     # inside vertical corners of the pockets: a Ø6 end mill, which reaches 15 mm deep comfortably
 
 # ---- Openings -----------------------------------------------------------------------
 # Micro-USB plug overmold ~11 x 7 mm centred ~2.3 mm above the PCB top (Pico 1 mm + receptacle).
@@ -177,19 +184,48 @@ def _box(x0, y0, x1, y1, z0, z1):
     )
 
 
-def _ribs(x, y, width, z0, z1):
-    """Webs from a boss at (x, y) to every inner wall closer than RIB_REACH (overlapping 1 mm into it)."""
-    h = width / 2
-    out = []
-    if x - INNER_X0 < RIB_REACH:
-        out.append(_box(INNER_X0 - 1, y - h, x, y + h, z0, z1))
-    if INNER_X1 - x < RIB_REACH:
-        out.append(_box(x, y - h, INNER_X1 + 1, y + h, z0, z1))
-    if y - INNER_Y0 < RIB_REACH:
-        out.append(_box(x - h, INNER_Y0 - 1, x + h, y, z0, z1))
-    if INNER_Y1 - y < RIB_REACH:
-        out.append(_box(x - h, y, x + h, INNER_Y1 + 1, z0, z1))
-    return out
+def _rect(x0, y0, x1, y1):
+    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
+
+
+def _inner():
+    """Plan of the inside of the walls."""
+    return bd.Pos(PCX, PCY) * bd.RectangleRounded(INNER_W, INNER_D, INNER_R)
+
+
+def _lug(x, y, d):
+    """Plan of a Ø d boss at (x, y) merged into every inner wall closer than LUG_REACH: the circle plus a
+    strip as wide as the boss out past each such wall and, at a corner, the square between the two."""
+    r = d / 2
+    xa = INNER_X0 - 1 if x - INNER_X0 < LUG_REACH else x
+    xb = INNER_X1 + 1 if INNER_X1 - x < LUG_REACH else x
+    ya = INNER_Y0 - 1 if y - INNER_Y0 < LUG_REACH else y
+    yb = INNER_Y1 + 1 if INNER_Y1 - y < LUG_REACH else y
+    parts = [bd.Pos(x, y) * bd.Circle(r)]
+    if xa < xb:
+        parts.append(_rect(xa, y - r, xb, y + r))
+    if ya < yb:
+        parts.append(_rect(x - r, ya, x + r, yb))
+    if xa < xb and ya < yb:
+        parts.append(_rect(xa, ya, xb, yb))
+    return parts[0].fuse(*parts[1:]) if len(parts) > 1 else parts[0]
+
+
+def _wrap(face, v, n=72):
+    """Share of a small circle round vertex v that lies inside the flat `face`: 0.25 at a square corner,
+    0.5 where the outline runs straight or smooth through v, 0.75 at a square notch."""
+    ring = [bd.Vector(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)) * 0.02 for k in range(n)]
+    return sum(face.is_inside(bd.Vector(v) + d) for d in ring) / n
+
+
+def _pocket(region, lugs, z0, z1):
+    """A pocket between heights z0 and z1: the plan `region` less the boss `lugs`, with every corner an end
+    mill can't cut square (those the pocket wraps less than half way round) rounded to POCKET_CORNER_R."""
+    faces = (region - lugs).faces()
+    assert len(faces) == 1, f"pocket plan split into {len(faces)} faces"
+    face = faces[0]
+    face = face.fillet_2d(POCKET_CORNER_R, [v for v in face.vertices() if _wrap(face, v) < 0.45])
+    return bd.Pos(0, 0, z0) * bd.extrude(face, amount=z1 - z0)
 
 
 def _tap_drill(x, y):
@@ -270,7 +306,10 @@ def _top_edges(part):
 def make_top_frame():
     top = PLATEAU_Z + 1
     frame = _slab(OUTER_W, OUTER_D, OUTER_R, SPLIT_Z, top) & _under_top(0)
-    frame -= _slab(INNER_W, INNER_D, INNER_R, SPLIT_Z - 1, top) & _under_top(TOP_PANEL_T)   # hollow under the panel
+    # Hollow under the panel, cut from the seam face: the plate's pocket, then round the boss lugs.
+    frame -= _slab(INNER_W, INNER_D, INNER_R, SPLIT_Z - 1, PLATE_TOP_Z)
+    lugs = [_lug(x, y, TOP_BOSS_D) for x, y, _ in refs.PLATE_HOLES]
+    frame -= _pocket(_inner(), lugs, SPLIT_Z - 1, top) & _under_top(TOP_PANEL_T)
 
     kx0, ky0, kx1, ky1 = key_area()
     m = KEY_OPENING_MARGIN
@@ -278,13 +317,6 @@ def make_top_frame():
                     cx=(kx0 + kx1) / 2, cy=(ky0 + ky1) / 2)
     frame -= opening
 
-    bosses = []
-    for x, y, _ in refs.PLATE_HOLES:
-        # up into the panel at the boss's highest point (the panel rises towards the back)
-        z1 = top_z_at(y + TOP_BOSS_D / 2) - TOP_PANEL_T + 0.5
-        bosses.append(_cyl(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1))
-        bosses += _ribs(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1)
-    frame += bosses
     frame -= [_tap_drill(x, y) for x, y, _ in refs.PLATE_HOLES]
 
     frame -= _usb_notch(SPLIT_Z - 1, USB_Z1)   # open at the seam
@@ -313,27 +345,22 @@ def _engraving():
 def _round_notches(face, radius):
     """Fillet the corners where a flat face wraps more than 270° round the point, i.e. leaves a
     spike of less than 90° outside it."""
-    n = 72
-    ring = [bd.Vector(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)) * 0.02 for k in range(n)]
-    notches = [v for v in face.vertices() if sum(face.is_inside(bd.Vector(v) + d) for d in ring) > 0.75 * n]
-    return face.fillet_2d(radius, notches)
+    return face.fillet_2d(radius, [v for v in face.vertices() if _wrap(face, v) > 0.75])
 
 
 def make_bottom_case():
     case = _slab(OUTER_W, OUTER_D, OUTER_R, CASE_BOTTOM_Z, SPLIT_Z)
-    case -= _slab(INNER_W, INNER_D, INNER_R, FLOOR_TOP_Z, SPLIT_Z + 1)
-
-    bosses = []
-    for x, y, _ in refs.PLATE_HOLES:
-        bosses.append(_cyl(x, y, BOTTOM_BOSS_LOWER_D, FLOOR_TOP_Z - 0.5, BOTTOM_BOSS_STEP_Z))
-        bosses.append(_cyl(x, y, BOTTOM_BOSS_UPPER_D, BOTTOM_BOSS_STEP_Z - 0.5, PLATE_BOTTOM_Z))
-        # ribs stop at the seam: above it the top frame's wall comes down past the boss
-        bosses += _ribs(x, y, BOTTOM_BOSS_UPPER_D, FLOOR_TOP_Z - 0.5, SPLIT_Z)
-    case += bosses
+    # Cut from the seam face in two levels: down to the bosses' step round the narrow upper lugs, then
+    # down to the floor round the wide lower ones.
+    upper = [_lug(x, y, BOTTOM_BOSS_UPPER_D) for x, y, _ in refs.PLATE_HOLES]
+    lower = [_lug(x, y, BOTTOM_BOSS_LOWER_D) for x, y, _ in refs.PLATE_HOLES]
+    case -= _pocket(_inner(), upper, BOTTOM_BOSS_STEP_Z, SPLIT_Z + 1)
+    case -= _pocket(_inner(), lower, FLOOR_TOP_Z, SPLIT_Z + 1)
+    # above the rim the bosses stand free up to the plate: there the top frame's wall comes down past them
+    case += [_cyl(x, y, BOTTOM_BOSS_UPPER_D, SPLIT_Z - 0.5, PLATE_BOTTOM_Z) for x, y, _ in refs.PLATE_HOLES]
     case -= [_cyl(x, y, M3_CLEAR_D, CASE_BOTTOM_Z - 1, PLATE_BOTTOM_Z + 1) for x, y, _ in refs.PLATE_HOLES]
     case -= [_cyl(x, y, M3_HEAD_CBORE_D, CASE_BOTTOM_Z - 1, CBORE_TOP_Z) for x, y, _ in refs.PLATE_HOLES]
     case -= _usb_notch(USB_Z0, SPLIT_Z + 1)    # open at the seam
-
 
     outer_bottom = _face_at(case, CASE_BOTTOM_Z).outer_wire().edges()
     case = _fillet_edges(case, outer_bottom, BOTTOM_EDGE_FILLET)

@@ -5,8 +5,8 @@ Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for P
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 bosses tapped M3, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket, and its left wall has the upper 5.3 mm of the 13 × 9 mm USB opening as a notch open at the seam. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 2.5 mm panel follows that profile (hollow underneath) |
-| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, 3 mm air gap under the PCB, 2.5 mm floor, flat bottom; its left wall has the lower 3.7 mm of the USB opening as a notch open at the seam |
+| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 bosses tapped M3 and merged into the walls beside them (R3 fillets, no ribs), 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket, and its left wall has the upper 5.3 mm of the 13 × 9 mm USB opening as a notch open at the seam. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 2.5 mm panel follows that profile (hollow underneath) |
+| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses merged into its walls and rising above its rim to the plate, 3 mm air gap under the PCB, 2.5 mm floor, flat bottom; its left wall has the lower 3.7 mm of the USB opening as a notch open at the seam |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
 | `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/plate.stl` | **Print files** for the two shells and the plate (watertight; see below) |
