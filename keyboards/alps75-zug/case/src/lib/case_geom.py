@@ -236,9 +236,10 @@ def _pocket(region, lugs, z0, z1):
 
 
 def _tap_drill(x, y):
-    """Tap-drill hole for an M3 thread, from the boss face up: Ø TAP_DRILL_D x TAP_DRILL_DEPTH plus the drill point."""
+    """Tap-drill hole for an M3 thread, from the boss face up: Ø TAP_DRILL_D x TAP_DRILL_DEPTH plus the drill
+    point. The point ends in a Ø0.1 flat at the apex's height: a true apex tessellates with open edges."""
     z1 = PLATE_TOP_Z + TAP_DRILL_DEPTH
-    point = bd.Pos(x, y, z1) * bd.Cone(TAP_DRILL_D / 2, 0, TAP_DRILL_TIP,
+    point = bd.Pos(x, y, z1) * bd.Cone(TAP_DRILL_D / 2, 0.05, TAP_DRILL_TIP,
                                        align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     return _cyl(x, y, TAP_DRILL_D, PLATE_TOP_Z - 1, z1) + point
 
