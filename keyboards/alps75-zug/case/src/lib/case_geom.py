@@ -17,7 +17,7 @@ hangs from the plate by its soldered switches and touches nothing else.
 Top shape: the AEK's F-row and number-row keycaps sit 2-7 mm higher than the rest
 (their skirts are cut at an angle, back higher). So the top frame is flat at the
 front and beside R2-R5, ramps up beside R1 and R0 to just under the F-row skirts,
-and stays flat from there to the back wall, where "zug" is engraved. The 3 mm top
+and stays flat from there to the back wall, where "zug" is engraved. The 2.5 mm top
 panel follows that profile, so the raised part is hollow.
 """
 from __future__ import annotations
@@ -46,9 +46,9 @@ SPLIT_Z = PLATE_BOTTOM_Z - SEAM_BELOW_PLATE               # 1.5, seam between to
 # through a 1.6 mm board, plus the solder cone) and the SOD-123F diodes (~1.1 mm): 3.0 mm leaves
 # ~1 mm over untrimmed pins, so they need no trimming.
 AIR_BELOW_PCB = 3.0
-FLOOR_T = 3.0
+FLOOR_T = 2.5             # machined aluminium: 2.5 mm walls, panel and floor are plenty stiff
 FLOOR_TOP_Z = PCB_BOTTOM_Z - AIR_BELOW_PCB                # -4.6
-CASE_BOTTOM_Z = FLOOR_TOP_Z - FLOOR_T                     # -7.6
+CASE_BOTTOM_Z = FLOOR_TOP_Z - FLOOR_T                     # -7.1
 
 # ---- AEK keycaps (measured) -----------------------------------------------------
 # Heights above the plate TOP, read off side photos of the caps on the real plate (2026-11-21;
@@ -68,13 +68,13 @@ AEK_ROWS = {
 }
 
 FRAME_ABOVE_PLATE = 8.0   # top surface at the front and beside R2-R5: 0.4 mm under their skirts (8.4)
-TOP_PANEL_T = 3.0         # the panel keeps this thickness under the ramp and the back plateau too
+TOP_PANEL_T = 2.5         # the panel keeps this thickness under the ramp and the back plateau too
 CASE_TOP_Z = PLATE_TOP_Z + FRAME_ABOVE_PLATE              # 12.5
-PANEL_BOTTOM_Z = CASE_TOP_Z - TOP_PANEL_T                 # 9.5 (5 mm air gap above the plate)
+PANEL_BOTTOM_Z = CASE_TOP_Z - TOP_PANEL_T                 # 10.0 (5.5 mm air gap above the plate)
 
 # ---- Plan view (XY) -------------------------------------------------------------
-WALL_T = 3.0
-PLATE_GAP = 0.5           # plate edge to inner wall, each side
+WALL_T = 2.5
+PLATE_GAP = 0.3           # plate edge to inner wall, each side (the plate is laser-cut to +-0.1, the case machined)
 PCX, PCY, PW, PD, PR = refs.PLATE_OUTLINE
 INNER_W, INNER_D, INNER_R = PW + 2 * PLATE_GAP, PD + 2 * PLATE_GAP, PR + PLATE_GAP
 OUTER_W, OUTER_D, OUTER_R = INNER_W + 2 * WALL_T, INNER_D + 2 * WALL_T, INNER_R + WALL_T

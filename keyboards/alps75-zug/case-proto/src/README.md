@@ -7,8 +7,8 @@ top's fit against the real F-row and number-row keycaps).
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top_left.py` | `STEP/case_top_left.step` | Top frame, x <= 64.91 (87.5 x 169.2 x 17.5 mm: 11.0 mm at the front, 17.5 mm at the back plateau) |
-| `case_bottom_left.py` | `STEP/case_bottom_left.step` | Bottom case, x <= 64.91 (87.5 x 169.2 x 10.9 mm) |
+| `case_top_left.py` | `STEP/case_top_left.step` | Top frame, x <= 65.26 (87.1 x 167.8 x 17.5 mm: 11.0 mm at the front, 17.5 mm at the back plateau) |
+| `case_bottom_left.py` | `STEP/case_bottom_left.step` | Bottom case, x <= 65.26 (87.1 x 167.8 x 10.4 mm) |
 | `export_stl.py` | `STL/case_top_left.stl`, `STL/case_bottom_left.stl` | **Print files** for both (watertight, same exporter as the case's) |
 
 Nothing is copied from the case: `proto/left_quarter.py` calls `make_top_frame()` and
@@ -25,7 +25,7 @@ $PY src/export_stl.py            # the STLs for the slicer; always rebuilds
 
 ## Where the cut is
 
-At an exact quarter of the width, x = 64.91. No boss is near it: the nearest plate holes are
+At an exact quarter of the width, x = 65.26. No boss is near it: the nearest plate holes are
 at x = -15.08 (the left wall) and x = 96.57 (middle-left), and `proto/left_quarter.py` asserts
 the cut stays 2.5 mm clear of every boss, since half a boss can't take an insert or a screw.
 The piece keeps 3 whole screw points along the left wall, which checks the hole spacing in Y
@@ -38,9 +38,9 @@ the earlier left-third piece (cut at x = 104.07) kept.
   longer flat (front bezel, ramp, back plateau), so upside down it would rest on the plateau only and
   need supports on the visible ramp and front bezel; upright, the supports stay on hidden faces (under
   the panel and the boss ends). **Bottom case floor down.**
-- Both pieces are 87.5 x 169.2 mm: they fit any bed of 180 x 180 mm or more.
+- Both pieces are 87.1 x 167.8 mm: they fit any bed of 180 x 180 mm or more.
 - PLA or PETG is fine for a fit test; the M3 heat-set inserts go into PLA and PETG too.
-- The slicer centres the pieces; their coordinates in the STL are the case's (x from -22.6).
+- The slicer centres the pieces; their coordinates in the STL are the case's (x from -21.9).
 
 ## What a print does and doesn't tell you
 

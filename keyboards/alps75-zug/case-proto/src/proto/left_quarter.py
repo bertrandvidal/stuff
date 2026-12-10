@@ -36,7 +36,7 @@ from lib.case_geom import (  # noqa: E402
 # so the piece keeps the 3 screw points along the left wall -- the hole spacing in Y against a real
 # plate -- plus the whole Pico / USB corner and the left end of the ramp and back plateau. It no
 # longer checks the hole spacing in X: that needs the middle-left holes at x = 96.57.
-CUT_X = OUTER_X0 + OUTER_W / 4                                  # 64.91: an 87.5 x 169.2 mm piece
+CUT_X = OUTER_X0 + OUTER_W / 4                                  # 65.26: an 87.1 x 167.8 mm piece
 # half a boss can't take an insert or a screw: keep the cut 2.5 mm clear of every boss's widest part
 assert all(abs(x - CUT_X) > BOTTOM_BOSS_LOWER_D / 2 + 2.5 for x, _, _ in refs.PLATE_HOLES), "CUT_X runs through a boss"
 

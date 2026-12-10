@@ -1,12 +1,12 @@
 # alps75-zug case — model catalog
 
 Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for PC or ABS
-(print service or injection moulding: each part is one piece, ~350 x 169 mm).
+(print service or injection moulding: each part is one piece, ~349 x 168 mm).
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 bosses tapped M3, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath) |
-| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, 3 mm air gap under the PCB, flat bottom |
+| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 bosses tapped M3, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 2.5 mm panel follows that profile (hollow underneath) |
+| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, 3 mm air gap under the PCB, 2.5 mm floor, flat bottom |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
 | `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/plate.stl` | **Print files** for the two shells and the plate (watertight; see below) |
@@ -48,14 +48,14 @@ shells close before paying for metal) and for previewing. The file a cutting ser
 | 19.0 | top of the back plateau (behind the F-row), 0.8 mm under the back edge of the F-row skirts (`PLATEAU_Z`) |
 | 12.5 → 19.0 | ramp beside R1 and R0 (Y −28.6 → +9.5), about 10° |
 | 12.5 | top of the frame at the front and beside R2–R5, 0.4 mm under their skirts (`CASE_TOP_Z`) |
-| 9.5 – 12.5 | top panel (3 mm), 5 mm above the plate at the front; it follows the ramp, so under the plateau it is at 16.0 – 19.0 |
+| 10.0 – 12.5 | top panel (2.5 mm), 5.5 mm above the plate at the front; it follows the ramp, so under the plateau it is at 16.5 – 19.0 |
 | 4.5 – 9.5 | M3 thread tapped into each top boss from its face (5.0 mm); the Ø2.5 tap drill goes on to 10.2 at full diameter and 10.95 at its point, 1.55 mm under the 12.5 top surface at the front bosses |
-| 3.3 – 4.5 | plate (1.2 mm), in a pocket of the top frame; the bottom case's bosses reach up to 3.3 |
+| 3.3 – 4.5 | plate (1.2 mm), in a pocket of the top frame with 0.3 mm to its wall all round; the bottom case's bosses reach up to 3.3 |
 | 1.5 | seam between the two shells, 1.8 mm below the plate (`SEAM_BELOW_PLATE`), so a gap there never shows the plate |
 | -1.6 – 0 | PCB |
 | -3.0 | screw head seat (`CBORE_TOP_Z`), 0.9 mm under the step of the bottom bosses (-2.1, 0.5 mm under the PCB); an M3 × 12 from here ends at 9.0: 4.5 mm (1.5 × D) in the thread, 0.5 mm short of its end |
 | -4.6 | floor top: 3 mm of air under the PCB (switch pins ~2 mm, diodes ~1.1 mm) |
-| -7.6 | bottom of the case (20.1 mm total height at the front, 26.6 mm at the back) |
+| -7.1 | bottom of the case, under a 2.5 mm floor (19.6 mm total height at the front, 26.1 mm at the back) |
 
 ## Hardware and assembly
 
