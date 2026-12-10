@@ -84,7 +84,7 @@ OUTER_X0, OUTER_Y0 = PCX - OUTER_W / 2, PCY - OUTER_D / 2
 
 U = 19.05                 # key pitch
 KEY_OPENING_MARGIN = 1.0  # key-area edge to frame opening (keycaps are ~0.45 mm inside the key area)
-KEY_OPENING_R = 1.0
+KEY_OPENING_R = 2.0       # inside corners for a Ø4 end mill; the corner keycaps still clear them by 1.2 mm
 
 # ---- Sloped top (side profile, in Y) -----------------------------------------------
 # Flat at CASE_TOP_Z up to the R2/R1 boundary, a straight ramp beside R1 and R0 up to the back
