@@ -6,8 +6,9 @@ Frame (shared by every part, so the assembly needs no transforms):
 
 Mounting (top mount, sandwich style): the plate is clamped between the top
 frame's bosses (above) and the bottom case's bosses (below) at its 10 M3 holes.
-M3x10 socket-head screws go up from underneath through the bottom case and the
-plate into M3 heat-set inserts in the top frame. The two shells meet below the
+M3x12 socket-head screws go up from underneath through the bottom case and the
+plate into M3 threads tapped straight into the top frame's bosses (the case is
+machined from aluminium, so it needs no inserts). The two shells meet below the
 plate (SPLIT_Z): the plate sits in a pocket of the top frame, hidden behind its
 wall, and the bottom case's bosses rise above their rim to reach it. Tightening
 the screws closes the seam and clamps the 1.2 mm plate at the same time. The PCB
@@ -96,20 +97,34 @@ PLATEAU_Z = PLATE_TOP_Z + PLATEAU_ABOVE_PLATE             # 19.0
 RAMP_BEND_R = 20.0        # rounds the two bends of the profile (~1.7 mm either side of each)
 
 # ---- Fasteners --------------------------------------------------------------------
+# M3 x 12 socket-head cap screws (ISO 4762) go up from counterbores in the bottom case, through its
+# bosses and the plate, into M3 x 0.5 threads tapped straight into the top frame's bosses.
 M3_CLEAR_D = 3.4
 M3_HEAD_CBORE_D = 6.5     # ISO 4762 M3 head is 5.5 mm
-INSERT_HOLE_D = 4.0       # McMaster 94459A769 M3 heat-set insert, 3.4 mm installed length: max hole 4.0
-INSERT_HOLE_DEPTH = 5.0   # from the plate top; the insert fills z 4.5-7.9, the rest takes the displaced melt
 TOP_BOSS_D = 8.0
+# Tapped holes, modelled as the tap-drill hole; the thread itself is a drawing callout (ORDERING.md,
+# "Machining notes"). They start at the boss face, which is the plate top (z 4.5). The front bosses
+# are the tight ones: the top surface above them is CASE_TOP_Z (12.5), 8 mm up, and every hole has
+# the same depth.
+TAP_DRILL_D = 2.5
+THREAD_DEPTH = 5.0        # full thread, z 4.5-9.5 (1.67 x D)
+TAP_DRILL_DEPTH = 5.7     # to the full diameter, z 10.2: 0.7 mm (1.4 pitches) of runout for a bottoming tap or a thread mill
+TAP_DRILL_POINT = 118.0   # standard twist-drill point angle, degrees
+TAP_DRILL_TIP = (TAP_DRILL_D / 2) / math.tan(math.radians(TAP_DRILL_POINT / 2))   # the point's cone, 0.75 mm
+TAP_MIN_METAL = 1.5       # metal left between the drill's tip and the top surface (front bosses: 1.55)
+SCREW_L = 12.0            # M3 x 12, length under the head
+SCREW_ENGAGEMENT = 4.5    # screw length inside the thread (1.5 x D)
 BOTTOM_BOSS_UPPER_D = 6.0 # must stay 0.5 mm clear of the PCB edge (holes sit 3.5 mm outside it)
 BOTTOM_BOSS_LOWER_D = 10.0
 BOTTOM_BOSS_STEP_Z = PCB_BOTTOM_Z - 0.5                   # -2.1: wide section stays 0.5 mm under the PCB bottom
-# Screw head seat. The counterbore is wider than the upper boss, so a ring of its ceiling lies right
-# under the boss's step: that ring is only BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z thick. That's why the seat
-# has to stay under the PCB, and why the step sits as close under the PCB as it can.
-# M3x10 (McMaster 91292A113) from here ends at z=6.9: 2.4 mm into the 3.4 mm insert (z 4.5-7.9),
-# 2.6 mm short of the hole bottom (z 9.5).
-CBORE_TOP_Z = BOTTOM_BOSS_STEP_Z - MIN_WALL               # -3.1
+# Screw head seat, placed for SCREW_ENGAGEMENT: the M3 x 12 then ends at z 9.0, 0.5 mm short of the end
+# of the full thread (9.5) and 1.2 mm short of the drill's full-diameter bottom (10.2). The counterbore
+# is wider than the upper boss, so a ring of its ceiling lies right under the boss's step: 0.9 mm of
+# aluminium (BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z), which carries no load (the head bears inside Ø5.5).
+CBORE_TOP_Z = PLATE_TOP_Z + SCREW_ENGAGEMENT - SCREW_L    # -3.0
+assert PLATE_TOP_Z + TAP_DRILL_DEPTH + TAP_DRILL_TIP <= CASE_TOP_Z - TAP_MIN_METAL, "tap drill breaks through the front bezel"
+assert CBORE_TOP_Z + SCREW_L <= PLATE_TOP_Z + THREAD_DEPTH - 0.5, "screw runs past the full thread"
+assert BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z >= 0.5, "counterbore ceiling too thin under the boss step"
 RIB_REACH = 6.0           # a hole closer than this to an inner wall gets a rib to that wall
 
 # ---- Openings -----------------------------------------------------------------------
@@ -171,6 +186,14 @@ def _ribs(x, y, width, z0, z1):
     if INNER_Y1 - y < RIB_REACH:
         out.append(_box(x - h, y, x + h, INNER_Y1 + 1, z0, z1))
     return out
+
+
+def _tap_drill(x, y):
+    """Tap-drill hole for an M3 thread, from the boss face up: Ø TAP_DRILL_D x TAP_DRILL_DEPTH plus the drill point."""
+    z1 = PLATE_TOP_Z + TAP_DRILL_DEPTH
+    point = bd.Pos(x, y, z1) * bd.Cone(TAP_DRILL_D / 2, 0, TAP_DRILL_TIP,
+                                       align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    return _cyl(x, y, TAP_DRILL_D, PLATE_TOP_Z - 1, z1) + point
 
 
 def _usb_cut():
@@ -260,7 +283,7 @@ def make_top_frame():
         bosses.append(_cyl(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1))
         bosses += _ribs(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1)
     frame += bosses
-    frame -= [_cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH) for x, y, _ in refs.PLATE_HOLES]
+    frame -= [_tap_drill(x, y) for x, y, _ in refs.PLATE_HOLES]
 
     frame -= _usb_cut()
 
@@ -314,33 +337,6 @@ def make_bottom_case():
     case = _fillet_edges(case, outer_bottom, BOTTOM_EDGE_FILLET)
     case.label = "bottom_case"
     return case
-
-
-# ---- Insert practice coupon ------------------------------------------------------------
-# A straight strip of the top frame's edge carrying COUPON_BOSSES copies of its insert boss: the
-# same panel, wall, boss, rib and hole, the same distance from the wall and the same Z, so it prints
-# in the top frame's orientation and the iron meets the same 3 mm recess below the rim. Printed with
-# the case to practise pressing inserts in. It sits at the origin and is not part of the assembly.
-COUPON_BOSSES = 5
-COUPON_PITCH = 16.0
-COUPON_DEPTH = 15.0       # wall's outer face to the panel's free edge
-HOLE_TO_WALL = min(x - INNER_X0 for x, _, _ in refs.PLATE_HOLES)   # 4.5, as in the case
-
-
-def make_insert_coupon():
-    length = COUPON_BOSSES * COUPON_PITCH
-    wall_y = COUPON_DEPTH - WALL_T                           # inner face of the wall
-    coupon = _box(0, 0, length, COUPON_DEPTH, SPLIT_Z, CASE_TOP_Z)
-    coupon -= _box(-1, -1, length + 1, wall_y, SPLIT_Z - 1, PANEL_BOTTOM_Z)
-
-    y = wall_y - HOLE_TO_WALL
-    xs = [COUPON_PITCH / 2 + i * COUPON_PITCH for i in range(COUPON_BOSSES)]
-    h = TOP_BOSS_D / 2
-    coupon += [_cyl(x, y, TOP_BOSS_D, PLATE_TOP_Z, PANEL_BOTTOM_Z + 0.5) for x in xs]
-    coupon += [_box(x - h, y, x + h, wall_y + 1, PLATE_TOP_Z, PANEL_BOTTOM_Z + 0.5) for x in xs]
-    coupon -= [_cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH) for x in xs]
-    coupon.label = "insert_coupon"
-    return coupon
 
 
 # ---- Reference parts (not manufactured here; for fit checks and snapshots) ------------

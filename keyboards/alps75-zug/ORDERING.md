@@ -5,7 +5,7 @@ Three orders, all under the same JLCPCB account, independent of each other:
 | What | Where | Upload | Status (2026-10-03) |
 | --- | --- | --- | --- |
 | PCB + 88 diodes assembled | [jlcpcb.com](https://jlcpcb.com) | `fab/alps75-zug-gerbers.zip`, then `fab/alps75-zug-bom-jlc.csv` + `fab/alps75-zug-cpl-jlc.csv` | **Ordered:** 5 PCBs with assembly |
-| Case: top frame + bottom case (+ insert practice coupon) | [jlc3dp.com](https://jlc3dp.com) | `case/STL/case_top.stl`, `case/STL/case_bottom.stl`, `case/STL/insert_coupon.stl` | Not ordered yet |
+| Case: top frame + bottom case | [jlc3dp.com](https://jlc3dp.com) | `case/STL/case_top.stl`, `case/STL/case_bottom.stl` | Not ordered yet |
 | Plate (1.2 mm sheet metal) | [jlccnc.com](https://jlccnc.com) — Sheet Metal | `case/STEP/plate.step` (+ `case/DXF/plate.dxf` as the 2D reference) | **Ordered:** 1 plate |
 
 The PCB and plate orders fix the v0.3 board and plate files. Only the case can still change before it's
@@ -56,9 +56,7 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
 
 ## 2. Case — jlc3dp.com
 
-1. **3D Printing → Upload** `case/STL/case_top.stl`, `case/STL/case_bottom.stl` and `case/STL/insert_coupon.stl`
-   (one part per file, mm). The coupon is a small strip with 5 copies of the top frame's insert bosses, to
-   practise pressing inserts in before doing the real ones. Print it in the same process and material as the case.
+1. **3D Printing → Upload** `case/STL/case_top.stl` and `case/STL/case_bottom.stl` (one part per file, mm).
 2. **Process / material — recommended: MJF, PA12-HP nylon** (black if the dye option is offered).
    | Process | Fits 350 × 169 mm? | Heat-set inserts | Surface |
    | --- | --- | --- | --- |
@@ -66,9 +64,7 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
    | SLA resin | yes (max 780 × 780 mm) | **no** — resin doesn't melt; they'd have to be glued in | smoothest |
    | FDM ABS | yes (max 580 × 480 mm) | yes | visible layer lines; large flat parts warp |
    | SLS nylon | **no** — max 350 × 350 mm, 0.04 mm margin | — | — |
-3. **Threaded-insert service: don't select it.** It needs ≥ 3 mm of wall around each insert and a flat
-   ≥ 14 × 14 mm around it; the top-frame bosses have 2 mm (Ø8 around a Ø4 hole). Press the 10 inserts in
-   yourself with a soldering iron (Ø4.0 × 5 mm holes, for the McMaster-Carr 94459A769 inserts below).
+3. The top-frame bosses carry tapped M3 threads (Ø2.5 tap drill × 5.7 mm, thread 5.0 mm deep), not inserts.
 
 ## 3. Plate — jlccnc.com (Sheet Metal)
 
@@ -93,29 +89,20 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
 
 ## Not from JLC
 
-Raspberry Pi Pico, 88 Alps SKCM / Matias switches, Alps AEK stabilisers, keycaps, 10 × M3 heat-set
-inserts, 10 × M3 × 10 socket-head screws (ISO 4762), rubber feet, a micro-USB cable.
+Raspberry Pi Pico, 88 Alps SKCM / Matias switches, Alps AEK stabilisers, keycaps,
+10 × M3 × 12 socket-head screws (ISO 4762), rubber feet, a micro-USB cable.
 
-Fasteners, **ordered from McMaster-Carr** (recorded 2026-12-08):
+Fasteners:
 
-- **Inserts: [94459A769](https://www.mcmaster.com/94459A769/)**, heat-set inserts for plastic, standard
-  profile, brass, M3 × 0.5, **3.4 mm installed length**, max hole Ø4.0 mm. The top-frame
-  holes are Ø4.0 × 5 mm deep, so a pressed insert fills z 4.5–7.9 and leaves 1.6 mm below the hole
-  bottom for the displaced plastic.
-- **Screws: [91292A113](https://www.mcmaster.com/91292A113/)**, M3 × 10, 18-8 stainless, socket head
-  (DIN 912 / ISO 4762: head Ø5.5 × 3 mm, fits the Ø6.5 counterbore), fully threaded. From the head seat
-  (z −3.1) the tip ends at z 6.9: **2.4 mm of thread in the 3.4 mm insert**, about 4 turns past the tip
-  chamfer. The seat can't go higher: the counterbore is wider than the boss allowed beside the PCB edge,
-  so it has to stay under the board. If a screw ever strips or feels soft, M3 × 12
-  ([91292A114](https://www.mcmaster.com/91292A114/)) fits the same case and uses the insert's full length
-  (tip at z 8.9, 0.6 mm short of the hole bottom). Don't use M3 × 14: it bottoms out.
-- **Checked against McMaster's CAD models (2026-12-08):**
-  - The insert is 3.43 mm long, with knurls of Ø4.72 (at the mouth end) and Ø4.49, and a smooth Ø3.91 pilot at the
-    leading end, so the Ø4.0 hole guides it. The Ø8 boss keeps 1.6 mm of plastic outside the knurls. Pressed flush,
-    it pushes aside about 5 mm³ of plastic; the empty 1.6 mm well beyond it holds about 20 mm³.
-  - The screw is 10.0 mm under the head, with a Ø5.5 × 3.0 mm head, a 2.5 mm hex socket and a 0.5 mm tip chamfer. Its
-    head sits 1.5 mm inside the counterbore, and it has 1.9 mm of full thread in the insert.
-  - Placed in the case, neither part touches the bottom case or the plate. The screw clears every hole.
+- **No inserts.** The top frame's 10 bosses are tapped M3 × 0.5 straight into the case: thread 5.0 mm deep
+  from the boss face (z 4.5–9.5), Ø2.5 tap drill 5.7 mm deep to its full diameter (10.2), 10.95 at its point.
+  The front bosses keep 1.55 mm of metal between the drill point and the top surface (12.5).
+- **Screws: M3 × 12** socket head, ISO 4762 / DIN 912, stainless (e.g. McMaster-Carr
+  [91292A114](https://www.mcmaster.com/91292A114/): head Ø5.5 × 3 mm, fits the Ø6.5 counterbore).
+  From the head seat (z −3.0) the tip ends at z 9.0: **4.5 mm (1.5 × D) of thread engaged**, 0.5 mm short of
+  the end of the full thread and 1.2 mm short of the drill's full-diameter bottom; the head sits 1.1 mm inside
+  the counterbore. The M3 × 10 bought for the printed case (McMaster-Carr 91292A113) would reach only 2.5 mm
+  into the thread; don't use M3 × 14, which runs into the drill's runout.
 
 ## Sources
 

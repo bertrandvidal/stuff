@@ -5,12 +5,11 @@ Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for P
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath) |
+| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 bosses tapped M3, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath) |
 | `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, 3 mm air gap under the PCB, flat bottom |
-| `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: an 80 mm strip of the top frame's edge with 5 copies of its insert boss (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
-| `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/insert_coupon.stl`, `STL/plate.stl` | **Print files** for the two shells, the insert coupon and the plate (watertight; see below) |
+| `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/plate.stl` | **Print files** for the two shells and the plate (watertight; see below) |
 | `pcb.py` | `STEP/pcb.step` | Reference PCB outline + Pico (from the .kicad_pcb) |
 | `keycaps.py` | `STEP/keycaps.step` | Reference AEK keycaps; skirt and top heights per row measured from photos (`AEK_ROWS`, ±0.5 mm) |
 | `assembly.py` | `STEP/assembly.step` | Everything stacked, for fit checks |
@@ -50,27 +49,26 @@ shells close before paying for metal) and for previewing. The file a cutting ser
 | 12.5 → 19.0 | ramp beside R1 and R0 (Y −28.6 → +9.5), about 10° |
 | 12.5 | top of the frame at the front and beside R2–R5, 0.4 mm under their skirts (`CASE_TOP_Z`) |
 | 9.5 – 12.5 | top panel (3 mm), 5 mm above the plate at the front; it follows the ramp, so under the plateau it is at 16.0 – 19.0 |
+| 4.5 – 9.5 | M3 thread tapped into each top boss from its face (5.0 mm); the Ø2.5 tap drill goes on to 10.2 at full diameter and 10.95 at its point, 1.55 mm under the 12.5 top surface at the front bosses |
 | 3.3 – 4.5 | plate (1.2 mm), in a pocket of the top frame; the bottom case's bosses reach up to 3.3 |
 | 1.5 | seam between the two shells, 1.8 mm below the plate (`SEAM_BELOW_PLATE`), so a gap there never shows the plate |
 | -1.6 – 0 | PCB |
-| -3.1 | screw head seat (`CBORE_TOP_Z`), 1 mm under the step of the bottom bosses (-2.1, 0.5 mm under the PCB); an M3 × 10 from here ends at 6.9, 2.4 mm into the 3.4 mm insert (4.5 – 7.9) |
+| -3.0 | screw head seat (`CBORE_TOP_Z`), 0.9 mm under the step of the bottom bosses (-2.1, 0.5 mm under the PCB); an M3 × 12 from here ends at 9.0: 4.5 mm (1.5 × D) in the thread, 0.5 mm short of its end |
 | -4.6 | floor top: 3 mm of air under the PCB (switch pins ~2 mm, diodes ~1.1 mm) |
 | -7.6 | bottom of the case (20.1 mm total height at the front, 26.6 mm at the back) |
 
 ## Hardware and assembly
 
-- 10 × M3 heat-set inserts, 3.4 mm installed length (McMaster-Carr 94459A769; hole Ø4.0 × 5 mm deep),
-  pressed into the top frame bosses flush with the boss face. Practise on `insert_coupon` first: its
-  5 bosses are copies of the top frame's.
-- 10 × M3 × 10 socket-head cap screws (ISO 4762, McMaster-Carr 91292A113), from underneath. They reach
-  2.4 mm into the inserts. An M3 × 12 also fits and uses the insert's full length (it ends at 8.9,
-  0.6 mm short of the hole bottom); an M3 × 14 would bottom out.
+- No inserts: the 10 top-frame bosses are tapped M3 × 0.5, 5.0 mm deep (Ø2.5 tap drill, 5.7 mm deep).
+- 10 × M3 × 12 socket-head cap screws (ISO 4762, e.g. McMaster-Carr 91292A114), from underneath. They
+  reach 4.5 mm into the thread and end 0.5 mm short of its end. An M3 × 10 only reaches 2.5 mm in; an
+  M3 × 14 runs past the thread into the drill's runout.
 - Rubber feet of your choice (the bottom is flat, no recesses).
 
 1. Solder switches to the plate + PCB as usual.
 2. Lay the top frame face-down on a towel, keycaps off, and drop the plate + PCB into it switches-first, with
    the Pico's USB connector at the frame's USB opening. The plate sits in the frame's pocket on the 10 boss faces.
-3. Lower the bottom case onto it and drive the screws through the bottom case and the plate into the inserts.
+3. Lower the bottom case onto it and drive the screws through the bottom case and the plate into the top frame's threads.
    The plate is clamped between the two sets of bosses and the shells close on the seam below it.
 
 The bezel has no BOOTSEL hole: flash via the firmware's bootloader keycode (e.g. QMK `QK_BOOT` or Bootmagic).
