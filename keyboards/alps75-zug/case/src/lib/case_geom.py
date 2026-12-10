@@ -129,8 +129,12 @@ RIB_REACH = 6.0           # a hole closer than this to an inner wall gets a rib 
 
 # ---- Openings -----------------------------------------------------------------------
 # Micro-USB plug overmold ~11 x 7 mm centred ~2.3 mm above the PCB top (Pico 1 mm + receptacle).
+# The 13 x 9 mm opening spans the seam, so each shell carries its part as a notch in the left wall,
+# open at the seam face: a cutter reaches it from the seam side, in the same setup as the shell's
+# pocket. Its corners are square in the wall's plane (YZ); in plan it runs straight through the wall.
 USB_CENTER_Z = 2.3
-USB_CUT_W, USB_CUT_H, USB_CUT_R = 13.0, 9.0, 1.5
+USB_CUT_W, USB_CUT_H = 13.0, 9.0
+USB_Z0, USB_Z1 = USB_CENTER_Z - USB_CUT_H / 2, USB_CENTER_Z + USB_CUT_H / 2   # -2.2, 6.8
 
 # ---- Finishing ------------------------------------------------------------------------
 TOP_EDGE_FILLET = 2.5
@@ -196,12 +200,10 @@ def _tap_drill(x, y):
     return _cyl(x, y, TAP_DRILL_D, PLATE_TOP_Z - 1, z1) + point
 
 
-def _usb_cut():
-    """Through-cut in the left wall for the Pico's micro-USB plug (spans the seam)."""
-    nx, ny = refs.PICO_USB_NOTCH[0], refs.PICO_USB_NOTCH[1]
-    profile = bd.Plane.YZ * bd.Pos(ny, USB_CENTER_Z) * bd.RectangleRounded(USB_CUT_W, USB_CUT_H, USB_CUT_R)
-    cut = bd.extrude(profile, amount=WALL_T + 4)
-    return bd.Pos(OUTER_X0 - 1, 0, 0) * cut
+def _usb_notch(z0, z1):
+    """The part of the USB opening between heights z0 and z1: a slot through the left wall for the Pico's plug."""
+    ny = refs.PICO_USB_NOTCH[1]
+    return _box(OUTER_X0 - 1, ny - USB_CUT_W / 2, INNER_X0 + 1, ny + USB_CUT_W / 2, z0, z1)
 
 
 def _face_at(part, z):
@@ -285,7 +287,7 @@ def make_top_frame():
     frame += bosses
     frame -= [_tap_drill(x, y) for x, y, _ in refs.PLATE_HOLES]
 
-    frame -= _usb_cut()
+    frame -= _usb_notch(SPLIT_Z - 1, USB_Z1)   # open at the seam
 
     frame = _fillet_edges(frame, _top_edges(frame)[0], TOP_EDGE_FILLET)
     # the engraving is cut after the fillets
@@ -330,7 +332,7 @@ def make_bottom_case():
     case += bosses
     case -= [_cyl(x, y, M3_CLEAR_D, CASE_BOTTOM_Z - 1, PLATE_BOTTOM_Z + 1) for x, y, _ in refs.PLATE_HOLES]
     case -= [_cyl(x, y, M3_HEAD_CBORE_D, CASE_BOTTOM_Z - 1, CBORE_TOP_Z) for x, y, _ in refs.PLATE_HOLES]
-    case -= _usb_cut()
+    case -= _usb_notch(USB_Z0, SPLIT_Z + 1)    # open at the seam
 
 
     outer_bottom = _face_at(case, CASE_BOTTOM_Z).outer_wire().edges()
