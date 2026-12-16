@@ -19,8 +19,9 @@ front and beside R2-R5, ramps up beside R1 and R0 to just under the F-row skirts
 and stays flat from there to the back wall, where "zug" is engraved. The 3 mm top
 panel follows that profile, so the raised part is hollow.
 
-Against print warping: arched ribs under the back plateau and a rounded front inside
-corner in the top frame; in the bottom case, a criss-cross of 2 mm floor ribs (the floor
+Against print warping: arched ribs under the back plateau and a rounded inside corner all
+round where the panel meets the walls in the top frame; in the bottom case, a rounded inside
+corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs (the floor
 sits 2 mm lower to keep 3 mm of air between them and the PCB) and tall ribs behind the PCB.
 """
 from __future__ import annotations
@@ -145,7 +146,13 @@ FLOOR_RIB_ANGLE = 45.0
 BACK_RIB_PCB_GAP = 1.5
 BACK_RIB_MIN_LEN = 15.0
 RIB_ROOT_R = 1.0          # concave fillet where every rib meets the panel, floor or a wall
-FRONT_INNER_FILLET = 2.5  # concave fillet in the top frame's front inside corner (panel underside to wall)
+# Concave fillets in the shells' inside corners, all the way round. Each wall and the panel or floor
+# it meets form an open L section along every rail; the fillet stiffens it. Neither can stop partway:
+# the corner runs on round the case without a break (the wall's rounded corners and the ramp's bends
+# are tangent), and the kernel carries a fillet along such a chain. In the case's four corners the
+# screw bosses and their ribs already fill the corner, so a vertical gusset there would add nothing.
+PANEL_INNER_FILLET = 2.5  # top frame: panel underside to wall (front, sides up the ramp, back)
+FLOOR_INNER_FILLET = 2.5  # bottom case: floor top to wall; up the wall to -4.1, 2.5 mm under the PCB (8 mm in from it)
 
 # ---- Openings -----------------------------------------------------------------------
 # Micro-USB plug overmold ~11 x 7 mm centred ~2.3 mm above the PCB top (Pico 1 mm + receptacle).
@@ -361,6 +368,8 @@ def make_top_frame():
     opening = _slab(kx1 - kx0 + 2 * m, ky1 - ky0 + 2 * m, KEY_OPENING_R, PANEL_BOTTOM_Z - 1, top + 1,
                     cx=(kx0 + kx1) / 2, cy=(ky0 + ky1) / 2)
     frame -= opening
+    # before the bosses and ribs, which would break the corner into pieces; they merge over it
+    frame = bd.fillet(_panel_wall_edges(frame), PANEL_INNER_FILLET)
 
     bosses = []
     for x, y, _ in refs.PLATE_HOLES:
@@ -377,19 +386,25 @@ def make_top_frame():
     frame = _fillet_edges(frame, _top_edges(frame)[0], TOP_EDGE_FILLET)
     # the engraving is cut after the fillets
     frame = _fillet_edges(frame, _top_edges(frame)[1], KEY_OPENING_FILLET)
-    frame += _front_inner_fillet()
     frame -= _engraving()
     frame.label = "top_frame"
     return frame
 
 
-def _front_inner_fillet():
-    """Concave fillet along the front inside corner (panel underside to front wall), on the straight
-    run of the wall between the rounded corners. Stiffens the front rail's open L section."""
-    r = FRONT_INNER_FILLET
-    prof = bd.Pos(r / 2 - 0.25, -(r / 2 - 0.25)) * bd.Rectangle(r + 0.5, r + 0.5) - bd.Pos(r, -r) * bd.Circle(r)
-    plane = bd.Plane(origin=(INNER_X0 + INNER_R, INNER_Y0, PANEL_BOTTOM_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
-    return bd.extrude(plane * prof, amount=INNER_W - 2 * INNER_R)
+def _inner_wall_dist(x, y):
+    """Signed plan distance from (x, y) to the inner wall's rounded rectangle (> 0 outside)."""
+    hx, hy = INNER_W / 2 - INNER_R, INNER_D / 2 - INNER_R
+    qx, qy = abs(x - PCX) - hx, abs(y - PCY) - hy
+    return math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - INNER_R
+
+
+def _panel_wall_edges(frame):
+    """The concave edges where the panel's underside meets the inner wall, all the way round."""
+    edges = [e for e in frame.edges()
+             if e.center().Z > PANEL_BOTTOM_Z - 0.1
+             and all(abs(_inner_wall_dist(p.X, p.Y)) < 1e-4 for p in (e.position_at(t) for t in (0, 0.5, 1)))]
+    assert edges, "no panel-to-wall edges found"
+    return edges
 
 
 def _engraving():
@@ -417,6 +432,8 @@ def _round_notches(face, radius):
 def make_bottom_case():
     case = _slab(OUTER_W, OUTER_D, OUTER_R, CASE_BOTTOM_Z, SPLIT_Z)
     case -= _slab(INNER_W, INNER_D, INNER_R, FLOOR_TOP_Z, SPLIT_Z + 1)
+    # before the bosses and ribs, which would break the corner into pieces; they merge over it
+    case = bd.fillet(_face_at(case, FLOOR_TOP_Z).outer_wire().edges(), FLOOR_INNER_FILLET)
 
     bosses = []
     for x, y, _ in refs.PLATE_HOLES:
