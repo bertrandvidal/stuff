@@ -19,8 +19,9 @@ front and beside R2-R5, ramps up beside R1 and R0 to just under the F-row skirts
 and stays flat from there to the back wall, where "zug" is engraved. The 3 mm top
 panel follows that profile, so the raised part is hollow.
 
-Against print warping: arched ribs under the back plateau and a rounded inside corner all
-round where the panel meets the walls in the top frame; in the bottom case, a rounded inside
+Against print warping: arched ribs under the back plateau, tied together at their front
+ends by a wall behind the F-row (one rounded sound opening per bay), and a rounded inside corner
+all round where the panel meets the walls in the top frame; in the bottom case, a rounded inside
 corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs (the floor
 sits 2 mm lower to keep 3 mm of air between them and the PCB) and tall ribs behind the PCB.
 """
@@ -132,6 +133,16 @@ PLATEAU_RIB_GAP = 1.0           # > MJF height tolerance, so a rib never lands o
 PLATEAU_RIB_SETBACK = 1.0
 PLATEAU_RIB_FOOT = 4.0          # flat length at each end of the arch
 PLATEAU_RIB_CROWN = 3.0         # rib depth left under the panel at the top of the arch
+# A wall behind the F-row ties the ribs' front ends together, wall to wall: it stiffens the plateau's
+# free front edge (74 mm between ribs around the middle bosses) and turns the back rail from an L into
+# a channel with the ribs as bulkheads. It is as thick as the ribs, flush with their front ends, and
+# runs from PLATEAU_RIB_GAP above the plate up into the panel. Each bay between two ribs (or a rib and
+# a side wall) has one rounded opening, so sound from the cavity under the plateau still reaches the
+# key area; the bands above and below it and the posts beside the ribs keep the wall a frame.
+SOUND_PORT_TOP = 4.0            # wall left under the panel above each opening
+SOUND_PORT_BOTTOM = 2.0         # wall left above its free bottom edge, below each opening
+SOUND_PORT_POST = 3.0           # wall left beside each rib (or side wall), from its face
+SOUND_PORT_R = 2.0              # corner radius of the openings (<= half their height)
 # Bottom case: a criss-cross of flat ribs (FLOOR_RIB_T x FLOOR_RIB_H) on the floor, two families at
 # +-45 deg, FLOOR_RIB_PITCH apart (measured square to the ribs), wall to wall, symmetric about the
 # case centre. Diagonal ribs resist twist, which ribs along X or Y barely do: in a voxel FE of the tray,
@@ -358,6 +369,39 @@ def _plateau_ribs():
     return out
 
 
+def _plateau_wall():
+    """The wall behind the F-row that ties the plateau ribs' front ends together, with root fillets
+    along the panel and up the ribs and side walls, minus one rounded sound opening per bay."""
+    t, r = PLATEAU_RIB_T, RIB_ROOT_R
+    y0 = key_area()[3] + KEY_OPENING_MARGIN + PLATEAU_RIB_SETBACK         # flush with the ribs' front ends
+    yc = y0 + t / 2
+    z0 = PLATE_TOP_Z + PLATEAU_RIB_GAP
+    panel_z = PLATEAU_Z - TOP_PANEL_T
+    wall = _box(INNER_X0 - 1, y0, INNER_X1 + 1, y0 + t, z0, panel_z + 0.5)
+    # roots along the panel underside (v = -Z)
+    wall += _root_fillets(t, r, (INNER_X1, yc, panel_z), (0, 1, 0), (-1, 0, 0), INNER_W)
+    # vertical roots where the wall meets each face it ends on or crosses: the ribs' sides, the side walls
+    # (the ribs only run behind the wall, so their roots are kept on that side)
+    xs = _plateau_rib_xs()
+    behind = _box(INNER_X0 - 1, yc, INNER_X1 + 1, y0 + t + r + 1, z0 - 1, panel_z + 1)
+    faces = [(INNER_X0, 1, False), (INNER_X1, -1, False)] + \
+        [(x + sx * PLATEAU_RIB_T / 2, sx, True) for x in xs for sx in (-1, 1)]
+    for fx, nx, rib in faces:     # nx: the face's outward normal in X (+1 faces +X)
+        # Plane(x_dir=+Y, z_dir) puts v along z_dir x x_dir, so the strip runs down for +X, up for -X
+        root = _root_fillets(t, r, (fx, yc, panel_z if nx > 0 else z0), (0, 1, 0), (0, 0, -nx), panel_z - z0)
+        wall += root & behind if rib else root
+    # one opening per bay
+    edges = [INNER_X0] + [x for x in xs for _ in (0, 1)] + [INNER_X1]
+    bays = [(edges[i] + (PLATEAU_RIB_T / 2 if i else 0), edges[i + 1] - (PLATEAU_RIB_T / 2 if i + 2 < len(edges) else 0))
+            for i in range(0, len(edges), 2)]
+    pz0, pz1 = z0 + SOUND_PORT_BOTTOM, panel_z - SOUND_PORT_TOP
+    for a, b in bays:
+        w = b - a - 2 * SOUND_PORT_POST
+        port = bd.Plane.XZ * bd.Pos((a + b) / 2, (pz0 + pz1) / 2) * bd.RectangleRounded(w, pz1 - pz0, SOUND_PORT_R)
+        wall -= bd.Pos(0, y0 - 1, 0) * bd.extrude(port, amount=-(t + 2))
+    return wall
+
+
 def make_top_frame():
     top = PLATEAU_Z + 1
     frame = _slab(OUTER_W, OUTER_D, OUTER_R, SPLIT_Z, top) & _under_top(0)
@@ -379,6 +423,7 @@ def make_top_frame():
         bosses += _ribs(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1)
     frame += bosses
     frame += _plateau_ribs()
+    frame += _plateau_wall()
     frame -= [_cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH) for x, y, _ in refs.PLATE_HOLES]
 
     frame -= _usb_cut()

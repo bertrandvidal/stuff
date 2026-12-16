@@ -5,7 +5,7 @@ Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for P
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs") |
+| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau, tied together behind the F-row by a wall with one sound opening per bay, and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs") |
 | `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, a rounded inside corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs with 3 mm of air between them and the PCB, 5 tall ribs behind the PCB, flat bottom |
 | `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: an 80 mm strip of the top frame's edge with 5 copies of its insert boss (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
@@ -50,7 +50,7 @@ shells close before paying for metal) and for previewing. The file a cutting ser
 | 12.5 → 19.0 | ramp beside R1 and R0 (Y −28.6 → +9.5), about 10° |
 | 12.5 | top of the frame at the front and beside R2–R5, 0.4 mm under their skirts (`CASE_TOP_Z`) |
 | 9.5 – 12.5 | top panel (3 mm), 5 mm above the plate at the front; it follows the ramp, so under the plateau it is at 16.0 – 19.0 |
-| 5.5 – 16.0 | arched ribs under the plateau; their feet stop 1.0 mm above the plate (`PLATEAU_RIB_GAP`) |
+| 5.5 – 16.0 | arched ribs under the plateau, and the wall behind the F-row that ties their front ends together (sound openings at 7.5 – 12.0); both stop 1.0 mm above the plate (`PLATEAU_RIB_GAP`) |
 | 3.3 – 4.5 | plate (1.2 mm), in a pocket of the top frame; the bottom case's bosses reach up to 3.3 |
 | 1.5 | seam between the two shells, 1.8 mm below the plate (`SEAM_BELOW_PLATE`), so a gap there never shows the plate |
 | -1.6 – 0 | PCB |
@@ -67,7 +67,13 @@ to the plate, the screws pull out overall bow and twist. The ribs stiffen what t
 
 - **Top frame:** 6 arched ribs, 2 mm thick, under the back plateau, 2 between each pair of back bosses. They
   run from 1 mm behind the key opening into the back wall, and their feet stop 1.0 mm above the plate, so
-  the plate still rests only on the bosses. A 2.5 mm rounded fill runs all round the inside corner where the
+  the plate still rests only on the bosses. A wall as thick as the ribs ties their front ends together,
+  from the left wall to the right one, flush with the rib ends (y 11.5 – 13.5) and with the same 1.0 mm gap
+  above the plate. It stiffens the plateau's free front edge, which spanned 74 mm between ribs around the
+  middle bosses, and turns the back rail into a channel with the ribs as bulkheads. Each of its 7 bays has
+  one rounded opening (`SOUND_PORT_*`), 4.5 mm tall, 3 mm clear of the ribs, with 4 mm of wall left under the
+  panel and 2 mm above the wall's bottom edge, so sound from the cavity under the plateau still reaches the
+  key area. The cells behind it stay open at the bottom, so no MJF powder is trapped. A 2.5 mm rounded fill runs all round the inside corner where the
   panel meets the walls (`PANEL_INNER_FILLET`): along the front, up both side rails with the ramp, and along the back.
 - **Bottom case:** a criss-cross of 2 × 2 mm ribs at ±45°, 38 mm apart, from wall to wall. The floor sits
   2 mm lower, so the PCB keeps 3 mm of air above the ribs and the ribs can run anywhere under it. A 38 mm
