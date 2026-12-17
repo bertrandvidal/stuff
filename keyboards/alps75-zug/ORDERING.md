@@ -8,7 +8,7 @@ Three orders, all under the same JLCPCB account, independent of each other:
 | What | Where | Upload | Status (2026-10-03) |
 | --- | --- | --- | --- |
 | PCB + 88 diodes assembled | [jlcpcb.com](https://jlcpcb.com) | `fab/alps75-zug-gerbers.zip`, then `fab/alps75-zug-bom-jlc.csv` + `fab/alps75-zug-cpl-jlc.csv` | **Ordered:** 5 PCBs with assembly |
-| Case: top frame + bottom case, CNC-machined 6061-T6 | [jlccnc.com](https://jlccnc.com/cnc-machining) — CNC Machining | `case/STEP/case_top.step`, `case/STEP/case_bottom.step` (+ the [machining notes](#machining-notes-what-a-2d-drawing-would-carry)) | Not ordered yet, **no quote yet** |
+| Case: top frame + bottom case, CNC-machined 6061-T6 | [jlccnc.com](https://jlccnc.com/cnc-machining) — CNC Machining | `case/STEP/case_top.step` + `case/PDF/case_top.pdf` (its thread drawing), `case/STEP/case_bottom.step` | Not ordered yet, **no quote yet** |
 | Plate (1.2 mm sheet metal) | [jlccnc.com](https://jlccnc.com) — Sheet Metal | `case/STEP/plate.step` (+ `case/DXF/plate.dxf` as the 2D reference) | **Ordered:** 1 plate |
 
 The PCB and plate orders fix the v0.3 board and plate files. Only the case can still change before it's
@@ -44,6 +44,9 @@ ribs; flat pocket ceilings under the ramp and the plateau; R2 key-opening corner
   bottom case; the tap drills end at z 10.95, 1.55 mm under the front bezel's top; the counterbore seats are at
   z −3.0; each USB notch spans y 16.35–29.35, z 1.5–6.8 (top) and −2.2–1.5 (bottom); the engraving is 0.4 mm deep.
   After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/assembly.py` (see `case/src/README.md`).
+- **Top frame drawing (checked 2026-12-16):** `case/PDF/case_top.pdf` is one A3 page. Its 10 holes are the
+  STEP's: the metal left over each drill point, measured on `case_top.step`, is 1.55 at H1–H6 and 8.05 at
+  H7–H10, as the hole table says. Rerun `case/src/case_top_drawing.py` with the STEP whenever the case changes.
 - **Plate:** `plate.step` is one solid, 342.963 × 162.168 × 1.200 mm, and `plate.dxf` has the same
   111 cutouts: 88 switches, 12 stabiliser slots, 10 Ø3.8 M3 holes and the BOOTSEL opening. Narrowest
   cutout: the 2.67 mm stabiliser slots (JLCCNC minimum: 1 mm); narrowest web: 1.88 mm, between the USB
@@ -70,24 +73,39 @@ ribs; flat pocket ceilings under the ramp and the plateau; R2 key-opening corner
    quantity 1. Upload the **STEP files, not the STLs**: a machinist programs from the exact surfaces, and a
    mesh loses the hole and corner geometry. Both parts are 348.6 × 167.8 mm (JLCCNC lists 1100 × 600 × 500 mm
    as its CNC limit).
+   **For `case_top`, also upload `case/PDF/case_top.pdf` as its 2D drawing.** JLCCNC reads the geometry from
+   the STEP but threads, tolerances and finish masking only from a drawing ("strictly based on the 2D
+   drawing"); the STEP holds each tapped hole only as its Ø2.5 tap drill, so without the PDF the 10 holes
+   come back untapped. The PDF shares the STEP's name, as JLCCNC asks. `case_bottom` has no threads and needs
+   no drawing.
 2. **Material: aluminium 6061-T6.**
-3. **Finish: bead blast, then anodize** (type II; the colour is a free choice). Put these in the order remarks
-   (or on the drawing):
+3. **Finish: bead blast, then anodize** (type II; the colour is a free choice). The top frame's notes are on
+   its drawing; repeat them in the order remarks, and add the bottom case's ESD pad there (it has no drawing):
    - **mask the 10 tapped holes** in the top frame (or tap them after anodizing), so the threads stay to size
-     and the screws make bare-metal contact;
+     and the screws make bare-metal contact (drawing note 4);
    - **leave one masked, unanodized ESD pad** on the bottom case: about 6 × 10 mm on the top face of the floor
      at x −18…−12, y 2…12 (the case frame of `case/src/README.md`: just in front of the USB opening, between
      the left wall and the PCB's edge). A short lead from there to the Pico's GND or the USB shield grounds the
      case; anodizing is an insulator, so without it the case floats;
    - **break all sharp edges C0.2–0.3**; the seam faces (z 1.5) and the boss faces that clamp the plate stay
      flat, only their edges are broken.
-4. Threads and tolerances: see the machining notes below. If the quote form has a thread option, select M3 for
-   the 10 holes in `case_top`; otherwise put the notes in the remarks, or make a 2D drawing from them.
+4. **Threads: select "Threads – YES"** for `case_top` (JLCCNC: "Please check Threads-YES when selecting
+   machining parameters"), with the drawing attached, and "Threads – NO" for `case_bottom`. Where the drawing
+   and the order page disagree, the order page wins. Also select the tightest tolerance the drawing calls for
+   (±0.02, the seam face to the boss faces; it may raise the price): JLCCNC applies it only to the features the
+   drawing marks, and ISO 2768-m everywhere else.
 5. **Price: not quoted yet.** Expect very roughly **$250–600 for the pair** (6061, ~350 × 170 mm stock,
    two setups per part, bead blast + anodize), before shipping. Most of it is stock and machining time for the
    two pockets; get a real quote before committing to this variant.
 
-### Machining notes (what a 2D drawing would carry)
+### Machining notes
+
+The top frame's are on its drawing, `case/PDF/case_top.pdf` (generated by `case/src/case_top_drawing.py`
+from `lib/case_geom.py`, so rerun it after changing the case). It locates the holes from the part's outer
+faces, which a machinist can probe: datum A the left outer face, B the front outer face, C the boss faces.
+H1–H4 are the front row, H5/H6 the middle of the side walls, H7–H10 the back row, each left to right; every
+hole is 6.80 from the nearest side and front/back faces (X 6.80 / 118.45 / 230.11 / 341.76 from A, Y 6.80 /
+83.88 / 160.97 from B).
 
 Units mm; coordinates in the case frame (X/Y the plate frame, Z = 0 at the PCB top). Material 6061-T6.
 General tolerances ISO 2768-m, except where noted.
@@ -97,8 +115,15 @@ General tolerances ISO 2768-m, except where noted.
   the boss faces at z 4.5 (the faces that clamp the plate, machined from the seam side):
   - tap drill **Ø2.5, 5.7 deep** to full diameter (118° point, tip 6.45 from the face, z 10.95);
   - **thread 5.0 deep min**, full thread (z 4.5–9.5). Only 0.7 mm of runout is left for the tap: use a
-    bottoming tap or thread-mill. Don't drill deeper: at the 6 front and side bosses the top surface is
-    8.0 above the boss face, and 1.55 mm of metal is left over the drill point.
+    bottoming tap or thread-mill. Don't drill deeper: at the 6 front and side bosses (H1–H6) the top surface
+    is 8.0 above the boss face, and 1.55 mm of metal is left over the drill point (H7–H10, under the plateau:
+    8.05).
+  - JLCCNC's [threaded hole guideline](https://jlccnc.com/help/article/Threaded-Hole-Guideline) recommends
+    leaving half the diameter (1.5 mm) unthreaded at the bottom of a blind hole; this leaves 0.7 to the
+    drill's full diameter (1.45 to its point). The drawing says so (note 3) and asks for a bottoming tap or
+    a thread mill. If JLCCNC pushes back, the way out keeps the drill and the M3 × 12: a 4.2 mm thread
+    (1.5 of runout) and the head seat 0.8 mm deeper, at z −3.8, for 3.7 mm (1.2 × D) engaged
+    (`THREAD_DEPTH` 4.2 and `SCREW_ENGAGEMENT` 3.7 in `lib/case_geom.py`; its asserts still pass).
 - **Bottom case, `case_bottom.step` — 10 × Ø3.4 through**, counterbored **Ø6.5 × 4.1 deep** from the bottom
   face (seat at z −3.0), for ISO 4762 M3 heads.
 - **Fits that matter:** the plate pocket in the top frame, 343.56 × 162.77 (R4.3 corners), for the 342.96 ×
@@ -157,5 +182,7 @@ Fasteners:
 
 [JLCPCB PCBA capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) ·
 [JLCCNC CNC machining](https://jlccnc.com/cnc-machining) (6061, bead blasting, anodizing, 1100 × 600 × 500 mm limit) ·
+[JLCCNC CNC ordering guidelines](https://jlccnc.com/help/article/cnc-machining-ordering-guidelines) (threads, tolerances and finish masking come only from the 2D drawing; .pdf/.dwg/.dxf; "Threads-YES") ·
+[JLCCNC threaded hole guideline](https://jlccnc.com/help/article/Threaded-Hole-Guideline) (model the tap drill, not the thread) ·
 [JLCCNC sheet metal](https://jlccnc.com/sheet-metal-fabrication) ·
 [JLCCNC sheet-metal ordering](https://jlccnc.com/help/article/how-to-place-a-sheet-metal-order)
