@@ -11,6 +11,7 @@ top face and from its bottom face (see [Machining](#machining)). How to order it
 | `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses merged into its walls and rising above its rim to the plate, 3 mm air gap under the PCB, 2.5 mm floor, flat bottom; its left wall has the lower 3.7 mm of the USB opening as a notch open at the seam |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
+| `case_top_drawing.py` | `PDF/case_top.pdf` | **2D drawing for the top frame's CNC order** (A3): the 10 tapped holes H1–H10 located from the outer faces, a 5:1 section of one hole, the thread, masking, edge and tolerance notes. JLCCNC takes threads only from a drawing; the STEP models each as its Ø2.5 tap drill. Printed to PDF by headless Google Chrome |
 | `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/plate.stl` | Meshes of the two shells and the plate, for previews and test prints (watertight; see below). The machinist gets the STEP files |
 | `pcb.py` | `STEP/pcb.step` | Reference PCB outline + Pico (from the .kicad_pcb) |
 | `keycaps.py` | `STEP/keycaps.step` | Reference AEK keycaps; skirt and top heights per row measured from photos (`AEK_ROWS`, ±0.5 mm) |
@@ -23,6 +24,7 @@ All dimensions live in `lib/case_geom.py`. `lib/refs.py` is generated from the p
 PY=~/.venvs/cadgen/bin/python   # cadgen==0.6.4
 $PY src/assembly.py              # builds every part it uses
 $PY src/plate_drawing.py         # the DXF the cutter gets
+$PY src/case_top_drawing.py      # the top frame's thread drawing (needs Google Chrome); rerun after case_geom.py changes
 $PY src/export_stl.py            # the preview / test-print STLs
 ```
 

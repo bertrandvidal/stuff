@@ -28,7 +28,7 @@ plate and firmware are the same. Work on `alps75-zug-alu` for the aluminium case
 | `fab/` | PCB fab outputs (gerbers, zip, drill files, DRC report, JLC BOM/CPL) and the scripts that make them. `fab/README.md` documents the board |
 | `case/src/` | cadgen/build123d case models. `lib/case_geom.py` holds every dimension; `lib/refs.py` is **generated** |
 | `case/tools/` | `extract_refs.py`: regenerates `lib/refs.py` |
-| `case/{STEP,STL,DXF}/` | Committed case outputs. The files uploaded for fab are `STEP/case_top.step` + `STEP/case_bottom.step` (CNC) and `STEP/plate.step` + `DXF/plate.dxf`. The STLs are only for previews and test prints |
+| `case/{STEP,STL,DXF,PDF}/` | Committed case outputs. The files uploaded for fab are `STEP/case_top.step` + `PDF/case_top.pdf` (its thread drawing) + `STEP/case_bottom.step` (CNC) and `STEP/plate.step` + `DXF/plate.dxf`. The STLs are only for previews and test prints |
 | `case/tmp/` | Gitignored scratch (cadgen render-job JSONs, cutaway scripts) |
 | `firmware/` | QMK keyboard definition, VIA JSON, and tools. `firmware/README.md` covers setup, build and flashing |
 | `pics/` | Renders and screenshots; names are tagged with the version (`case-dims-v0.2-*.png`) |
@@ -44,6 +44,7 @@ alps75-zug.kicad_pcb ──fab/export.sh──▶ fab/gerbers/*, alps75-zug-gerb
                                       └─ fab/jlc_assembly.py (+ .kicad_sch) ──▶ fab/alps75-zug-{bom,cpl}-jlc.csv
 plate-88keys.jscad + alps75-zug.kicad_pcb ──case/tools/extract_refs.py──▶ case/src/lib/refs.py
       ──▶ lib/case_geom.py ──▶ case_top / case_bottom / plate / pcb / keycaps / assembly ──▶ STEP/, DXF/, STL/
+                          └─ case_top_drawing.py ──▶ PDF/case_top.pdf (the top frame's thread drawing)
 ```
 
 Cross-cutting facts:
@@ -117,8 +118,11 @@ Case, run from `case/`:
 PY=~/.venvs/cadgen/bin/python
 $PY src/assembly.py        # builds every @step model it uses → STEP/*.step (or run one model: $PY src/case_top.py)
 $PY src/plate_drawing.py   # DXF/plate.dxf, the plate cut file (one CUT layer, mm, no kerf)
+$PY src/case_top_drawing.py  # PDF/case_top.pdf, the top frame's thread drawing (prints via headless Google Chrome)
 $PY src/export_stl.py      # STL/case_top.stl, case_bottom.stl, plate.stl
 ```
+- `case_top_drawing.py` reads every number from `lib/case_geom.py` and `lib/refs.py`, so rerun it after
+  changing either; the PDF comes back with a new creation date even when nothing changed.
 - `@step`/`@dxf` models go through cadgen's freshness gate. `export_stl.py` has none and always rebuilds.
   Rerun it after any change to `lib/case_geom.py`.
 - The STLs must come from `export_stl.py` (build123d's exporter), **not** from a cadgen `@stl` model.
