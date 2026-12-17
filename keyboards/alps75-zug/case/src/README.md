@@ -93,6 +93,27 @@ these stiffness gains over the old 10.9 mm tray: twist ×1.49, lengthwise bow ×
 Diagonal ribs are the layout that adds stiffness against twist. Ribs along X or Y add almost none. That
 comparison is a stiffness comparison: some MJF warp comes from uneven cooling, which stiffness doesn't fight.
 
+**Sacrificial tie bars (top frame, off: `TIE_BARS = False`).** `_tie_bars()` can add 6 beams across the key
+opening, one at each plateau rib's x, from the front wall to the wall behind the F-row. Each is 2 mm thick,
+from the frame's bottom (z 1.5) to 1 mm under the front lip (z 8.5), and stops 3 mm short of both walls (room
+for flush cutters). A 1.2 × 2 mm tab at z 5.5 – 7.5 joins each end to its wall, so after cutting, the stubs sit under the front
+lip and at the foot of the F-row wall, 1 mm above the plate and out of sight. They add 10.3 cm³ (+9.5 %).
+A voxel FE of the free top frame (2026-12-17, scratch study) gave these gains, with the bars still on:
+
+- front rail in Y (in plan): ×6.4 at the middle span, ×3.6 at the side spans;
+- front rail sag in Z: ×1.12 – 1.25;
+- lengthwise bow: ×1.24;
+- twist: about ×1.03.
+
+Fusing the bars to the walls over their full section instead of through tabs gives only about 25 % more. In the
+warp proxies, the bars cut the front-to-back shrink ×0.12 and the in-plan wobble of the rims ×0.3 – 0.7. The
+biggest number, the front rim's bow in Z, drops only 6 – 22 %. One proxy gets worse: because the bars sit low,
+holding the front-to-back distance adds some Z curl to the rims. Two limits:
+
+- What the bars fix is mostly in plan, and the plate's pocket and a finger already correct that at assembly.
+- Once the bars are cut, an elastic frame springs back to its barless shape. The bars only keep what the PA12
+  relaxes into while it cools held in the powder, and how much that is isn't known.
+
 ## Hardware and assembly
 
 - 10 × M3 heat-set inserts, 3.4 mm installed length (McMaster-Carr 94459A769; hole Ø4.0 × 5 mm deep),

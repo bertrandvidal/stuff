@@ -153,6 +153,17 @@ FLOOR_RIB_ANGLE = 45.0
 # There are no tall ribs on the inside of the bottom case's back wall: a voxel FE (2026-12-16) found
 # that 5 floor-to-rim ribs there changed twist and bow by < 1 % and warp proxies by < 6 %; they only
 # braced the back wall against leaning (x1.1-1.2), which nothing loads in use.
+# Sacrificial tie bars (top frame, cut off before assembly): one beam per plateau rib, across the key
+# opening from the front wall to the wall behind the F-row, so the long open frame holds its shape while
+# it cools in the powder. Each end is a thin tab into the wall, above the plate and out of sight: under
+# the front lip, and at the F-row wall's foot in front of a rib. The gap at each end leaves room for
+# flush cutters; the stubs left over clear the plate by PLATEAU_RIB_GAP.
+TIE_BARS = False
+TIE_BAR_T = 2.0                 # beam thickness (X)
+TIE_BAR_TOP_GAP = 1.0           # beam top below the front lip's underside
+TIE_BAR_END_GAP = 3.0           # beam end to the wall face it is tabbed to (cutter access)
+TIE_BAR_TAB_W = 1.2             # tab width (X); JLC3DP's wall check wants >= 0.8
+TIE_BAR_TAB_H = 2.0             # tab height (Z), from PLATEAU_RIB_GAP above the plate up
 RIB_ROOT_R = 1.0          # concave fillet where every rib meets the panel, floor or a wall
 # Concave fillets in the shells' inside corners, all the way round. Each wall and the panel or floor
 # it meets form an open L section along every rail; the fillet stiffens it. Neither can stop partway:
@@ -370,7 +381,26 @@ def _plateau_wall():
     return wall
 
 
-def make_top_frame():
+def _tie_bars(tab_w=TIE_BAR_TAB_W, tab_h=TIE_BAR_TAB_H, end_gap=TIE_BAR_END_GAP):
+    """Sacrificial beams across the key opening, one per plateau rib, tabbed to the front wall and to the
+    F-row wall. The beam runs from the frame's bottom (SPLIT_Z) to TIE_BAR_TOP_GAP under the front lip."""
+    t = TIE_BAR_T
+    y_front = INNER_Y0                                                    # front wall's inner face
+    y_back = key_area()[3] + KEY_OPENING_MARGIN + PLATEAU_RIB_SETBACK     # F-row wall's front face
+    z0, z1 = SPLIT_Z, PANEL_BOTTOM_Z - TIE_BAR_TOP_GAP
+    tz0 = PLATE_TOP_Z + PLATEAU_RIB_GAP                                   # tabs: above the plate, below the lip's
+    tz1 = tz0 + tab_h                                                     # corner fillet (it starts 2.5 under the lip)
+    out = []
+    for x in _plateau_rib_xs():
+        out.append(_box(x - t / 2, y_front + end_gap, x + t / 2, y_back - end_gap, z0, z1))
+        out.append(_box(x - tab_w / 2, y_front - 0.5, x + tab_w / 2, y_front + end_gap + 0.5, tz0, tz1))
+        out.append(_box(x - tab_w / 2, y_back - end_gap - 0.5, x + tab_w / 2, y_back + 0.5, tz0, tz1))
+    return out
+
+
+def make_top_frame(tie_bars=None):
+    """The top frame; tie_bars (default TIE_BARS) adds the sacrificial tie bars."""
+    tie_bars = TIE_BARS if tie_bars is None else tie_bars
     top = PLATEAU_Z + 1
     frame = _slab(OUTER_W, OUTER_D, OUTER_R, SPLIT_Z, top) & _under_top(0)
     frame -= _slab(INNER_W, INNER_D, INNER_R, SPLIT_Z - 1, top) & _under_top(TOP_PANEL_T)   # hollow under the panel
@@ -392,6 +422,8 @@ def make_top_frame():
     frame += bosses
     frame += _plateau_ribs()
     frame += _plateau_wall()
+    if tie_bars:
+        frame += _tie_bars()
     frame -= [_cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH) for x, y, _ in refs.PLATE_HOLES]
 
     frame -= _usb_cut()
