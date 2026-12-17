@@ -6,7 +6,7 @@ Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for P
 | Model | Output | What it is |
 | --- | --- | --- |
 | `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau, tied together behind the F-row by a wall with one sound opening per bay, and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs") |
-| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, a rounded inside corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs with 3 mm of air between them and the PCB, 5 tall ribs behind the PCB, flat bottom |
+| `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, a rounded inside corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs with 3 mm of air between them and the PCB, flat bottom |
 | `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: an 80 mm strip of the top frame's edge with 5 copies of its insert boss (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
@@ -77,9 +77,12 @@ to the plate, the screws pull out overall bow and twist. The ribs stiffen what t
   panel meets the walls (`PANEL_INNER_FILLET`): along the front, up both side rails with the ramp, and along the back.
 - **Bottom case:** a criss-cross of 2 × 2 mm ribs at ±45°, 38 mm apart, from wall to wall. The floor sits
   2 mm lower, so the PCB keeps 3 mm of air above the ribs and the ribs can run anywhere under it. A 38 mm
-  pitch leaves every rib either well into a boss or at least 6 mm clear of it. 5 tall ribs (floor to rim)
-  run front to back behind the PCB, at the same X as the top frame's ribs. A 2.5 mm rounded fill runs all
+  pitch leaves every rib either well into a boss or at least 6 mm clear of it. A 2.5 mm rounded fill runs all
   round the inside corner where the floor meets the walls (`FLOOR_INNER_FILLET`), up to z −4.1.
+  There are no tall ribs on the inside of the back wall any more: a voxel FE comparison (2026-12-16) found
+  that the 5 floor-to-rim ribs that stood there changed twist and lengthwise bow by under 1 % and the warp
+  proxies by under 6 %. They only braced the back wall against leaning in or out (×1.1–1.2), and nothing
+  loads it that way in use.
 - In the four corners of both shells, the corner screw boss and its ribs to both walls already fill the
   corner, so there are no separate corner gussets.
 - Every rib has 1 mm rounded roots (`RIB_ROOT_R`).

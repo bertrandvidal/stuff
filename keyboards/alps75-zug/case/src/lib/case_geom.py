@@ -22,8 +22,8 @@ panel follows that profile, so the raised part is hollow.
 Against print warping: arched ribs under the back plateau, tied together at their front
 ends by a wall behind the F-row (one rounded sound opening per bay), and a rounded inside corner
 all round where the panel meets the walls in the top frame; in the bottom case, a rounded inside
-corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs (the floor
-sits 2 mm lower to keep 3 mm of air between them and the PCB) and tall ribs behind the PCB.
+corner all round where the floor meets the walls and a criss-cross of 2 mm floor ribs (the floor
+sits 2 mm lower to keep 3 mm of air between them and the PCB).
 """
 from __future__ import annotations
 
@@ -150,12 +150,9 @@ SOUND_PORT_R = 2.0              # corner radius of the openings (<= half their h
 # x1.49 / x1.64, with the floor's middle x1.20 stiffer.
 FLOOR_RIB_PITCH = 38.0   # leaves every rib either well into a boss or >= 6 mm clear of it (no slivers)
 FLOOR_RIB_ANGLE = 45.0
-# Bottom case, behind the PCB (under the plate's back strip, below the plateau): full-height ribs,
-# floor to rim (SPLIT_Z, 1.8 mm under the plate), front to back, at the same X as the top frame's
-# plateau ribs. Each keeps BACK_RIB_PCB_GAP from the PCB outline in plan; a rib too close to the
-# Pico tab is left out.
-BACK_RIB_PCB_GAP = 1.5
-BACK_RIB_MIN_LEN = 15.0
+# There are no tall ribs on the inside of the bottom case's back wall: a voxel FE (2026-12-16) found
+# that 5 floor-to-rim ribs there changed twist and bow by < 1 % and warp proxies by < 6 %; they only
+# braced the back wall against leaning (x1.1-1.2), which nothing loads in use.
 RIB_ROOT_R = 1.0          # concave fillet where every rib meets the panel, floor or a wall
 # Concave fillets in the shells' inside corners, all the way round. Each wall and the panel or floor
 # it meets form an open L section along every rail; the fillet stiffens it. Neither can stop partway:
@@ -316,35 +313,6 @@ def _plateau_rib_xs():
     return _between([x for x, y, _ in refs.PLATE_HOLES if abs(y - y_back) < 1e-6], PLATEAU_RIBS_PER_SPAN)
 
 
-def _pcb_back_y(x0, x1):
-    """Highest Y of the PCB outline over the plan strip x0..x1 (None if the board isn't there)."""
-    pts = list(refs.PCB_OUTLINE)
-    best = None
-    for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
-        lo, hi = max(min(ax, bx), x0), min(max(ax, bx), x1)
-        if lo > hi:
-            continue
-        for x in (lo, hi):
-            y = ay if ax == bx else ay + (by - ay) * (x - ax) / (bx - ax)
-            best = y if best is None else max(best, y)
-    return best
-
-
-def _back_floor_ribs():
-    """Floor-to-rim ribs behind the PCB, under the plateau ribs."""
-    out = []
-    for x in _plateau_rib_xs():
-        m = FLOOR_RIB_T / 2 + BACK_RIB_PCB_GAP
-        y0 = _pcb_back_y(x - m, x + m) + BACK_RIB_PCB_GAP
-        if INNER_Y1 - y0 >= BACK_RIB_MIN_LEN:
-            out.append(_box(x - FLOOR_RIB_T / 2, y0, x + FLOOR_RIB_T / 2, INNER_Y1 + 1, FLOOR_TOP_Z - 0.5, SPLIT_Z))
-            # roots: along the floor (v = +Z), and up the back wall (v = -Y)
-            out.append(_root_fillets(FLOOR_RIB_T, RIB_ROOT_R, (x, y0, FLOOR_TOP_Z), (-1, 0, 0), (0, 1, 0), INNER_Y1 - y0))
-            out.append(_root_fillets(FLOOR_RIB_T, RIB_ROOT_R, (x, INNER_Y1, FLOOR_TOP_Z), (-1, 0, 0), (0, 0, 1),
-                                     SPLIT_Z - FLOOR_TOP_Z))
-    return out
-
-
 def _plateau_ribs():
     """Arched ribs (in YZ) under the back plateau, between the back bosses."""
     xs = _plateau_rib_xs()
@@ -487,7 +455,6 @@ def make_bottom_case():
         # ribs stop at the seam: above it the top frame's wall comes down past the boss
         bosses += _ribs(x, y, BOTTOM_BOSS_UPPER_D, FLOOR_TOP_Z - 0.5, SPLIT_Z)
     case += bosses
-    case += _back_floor_ribs()
     case += _floor_lattice()
     case -= [_cyl(x, y, M3_CLEAR_D, CASE_BOTTOM_Z - 1, PLATE_BOTTOM_Z + 1) for x, y, _ in refs.PLATE_HOLES]
     case -= [_cyl(x, y, M3_HEAD_CBORE_D, CASE_BOTTOM_Z - 1, CBORE_TOP_Z) for x, y, _ in refs.PLATE_HOLES]

@@ -26,10 +26,10 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   and CPL byte for byte. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
   silkscreen warnings (see `fab/README.md`).
   If the board changes, rerun `fab/export.sh` first.
-- **Case (re-checked 2026-12-16, after rounding the inside corners of both shells all round and adding the wall behind the F-row):** all three STLs are one watertight solid each (0 non-manifold edges):
+- **Case (re-checked 2026-12-16, after rounding the inside corners of both shells all round, adding the wall behind the F-row and removing the tall ribs on the inside of the bottom case's back wall):** all three STLs are one watertight solid each (0 non-manifold edges):
   top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 12.90 mm
   (to the boss tops; its rim is 11.10 mm tall), insert coupon 80.00 × 15.00 × 11.00 mm (unchanged). Volumes: top 107.6 cm³,
-  bottom 220.4 cm³. The "zug" engraving is 1.0 mm
+  bottom 218.0 cm³. The "zug" engraving is 1.0 mm
   deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
   No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
   thickness scan of each STL and horizontal sections every 1–2 mm found none (2026-12-07; rerun on 2026-12-08 around
