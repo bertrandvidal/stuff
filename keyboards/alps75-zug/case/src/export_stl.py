@@ -8,7 +8,9 @@ the same solids watertight, so the fab STLs come from here instead.
     python src/export_stl.py
 
 Geometry comes from `lib.case_geom`, the same place `case_top.py`, `case_bottom.py` and
-`plate.py` take it from, so the STLs cannot drift from the STEP files.
+`plate.py` take it from, so the STLs cannot drift from the STEP files. The one difference is
+on purpose: `case_top.stl` carries the sacrificial tie bars (`TIE_BARS`), to be cut out before
+assembly, while `case_top.step` is the finished frame without them.
 
 The plate's STL is for 3D-printing a test plate or for previewing; the file a cutting
 service wants is `DXF/plate.dxf`.

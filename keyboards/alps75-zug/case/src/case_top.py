@@ -6,7 +6,8 @@ from lib.case_geom import make_top_frame
 
 @step(out="../STEP/case_top.step")
 def case_top():
-    part = make_top_frame()
+    # the finished frame: the sacrificial tie bars are only in the print file (export_stl.py)
+    part = make_top_frame(tie_bars=False)
     part.color = srgb("#3A3F47")
     return part
 

@@ -13,7 +13,8 @@ top's fit against the real F-row and number-row keycaps).
 
 Nothing is copied from the case: `proto/left_quarter.py` calls `make_top_frame()` and
 `make_bottom_case()` from `case/src/lib/case_geom.py` and clips them at `CUT_X`, so the pieces
-follow every change to the case. Nothing in `case/` is modified. The pieces stay in the case's
+follow every change to the case. The top frame leaves out the sacrificial tie bars that the case's
+print file has (`tie_bars=False`): the cut would leave pieces of them loose. Nothing in `case/` is modified. The pieces stay in the case's
 frame, so they line up with `case/STEP/plate.step` and `case/STEP/pcb.step`.
 
 ```bash

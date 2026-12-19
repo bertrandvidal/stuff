@@ -2,7 +2,8 @@
 
 The geometry is the real case's: `make_top_frame()` and `make_bottom_case()` from
 `case/src/lib/case_geom.py`, clipped at CUT_X. Nothing is copied, so a change to the case
-shows up here on the next build, and nothing in `case/` is modified.
+shows up here on the next build, and nothing in `case/` is modified. The top frame comes without
+the sacrificial tie bars of the case's print file.
 
 Same frame as the case (plate frame X/Y, Z = 0 at the PCB top), so the pieces line up with
 `case/STEP/plate.step` and `case/STEP/pcb.step` for fit checks.
@@ -51,7 +52,8 @@ def _left_of_cut(part):
 
 
 def make_top_frame_left():
-    part = _left_of_cut(make_top_frame())
+    # no tie bars: the cut would leave pieces of their lattice loose
+    part = _left_of_cut(make_top_frame(tie_bars=False))
     part.label = "top_frame_left"
     return part
 

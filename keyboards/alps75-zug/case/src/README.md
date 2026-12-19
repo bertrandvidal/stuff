@@ -5,12 +5,12 @@ Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for P
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau, tied together behind the F-row by a wall with one sound opening per bay, and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs") |
+| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau, tied together behind the F-row by a wall with one sound opening per bay, and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs"). The finished frame, without the sacrificial tie bars that are in the print file |
 | `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, a rounded inside corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs with 3 mm of air between them and the PCB, flat bottom |
 | `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: an 80 mm strip of the top frame's edge with 5 copies of its insert boss (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
-| `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/insert_coupon.stl`, `STL/plate.stl` | **Print files** for the two shells, the insert coupon and the plate (watertight; see below) |
+| `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/insert_coupon.stl`, `STL/plate.stl` | **Print files** for the two shells, the insert coupon and the plate (watertight; see below). `case_top.stl` also carries the sacrificial tie bars, to be cut out before assembly (see "Stiffening ribs") |
 | `pcb.py` | `STEP/pcb.step` | Reference PCB outline + Pico (from the .kicad_pcb) |
 | `keycaps.py` | `STEP/keycaps.step` | Reference AEK keycaps; skirt and top heights per row measured from photos (`AEK_ROWS`, ±0.5 mm) |
 | `assembly.py` | `STEP/assembly.step` | Everything stacked, for fit checks |
@@ -35,8 +35,9 @@ a few open edges in both shells -- 4 in the top frame, 6 in the bottom case -- a
 angle tolerance, and print services flag that as a non-watertight mesh. build123d's own exporter
 tessellates the same solids closed, so the fab STLs are written from there. All three are verified
 watertight, with outward normals, no degenerate triangles, and mesh volumes within 0.02% of the
-STEP solids'. Re-run `export_stl.py` after any change to `lib/case_geom.py`
--- it has no freshness gate, it always rebuilds.
+solids they come from. Those are the STEP solids, except for the top frame: `case_top.stl` has the
+sacrificial tie bars (145.0 cm³) and `case_top.step` doesn't (107.6 cm³). Re-run `export_stl.py`
+after any change to `lib/case_geom.py` -- it has no freshness gate, it always rebuilds.
 
 `STL/plate.stl` is there to 3D-print a throwaway test plate (check the switches clip and the
 shells close before paying for metal) and for previewing. The file a cutting service wants is
@@ -93,8 +94,10 @@ these stiffness gains over the old 10.9 mm tray: twist ×1.49, lengthwise bow ×
 Diagonal ribs are the layout that adds stiffness against twist. Ribs along X or Y add almost none. That
 comparison is a stiffness comparison: some MJF warp comes from uneven cooling, which stiffness doesn't fight.
 
-**Sacrificial tie bars (top frame, off: `TIE_BARS = False`).** `_tie_bars()` can add a lattice across the key
-opening, to be cut out before assembly:
+**Sacrificial tie bars (top frame, print file only: `TIE_BARS = True`).** `_tie_bars()` adds a lattice across the key
+opening of `STL/case_top.stl`, to be cut out before assembly (step 1 of "Hardware and assembly").
+`case_top.py`, so also `assembly.py`, and the `case-proto/` test piece build the frame without it
+(`make_top_frame(tie_bars=False)`):
 
 - 6 beams, one at each plateau rib's x, from the front wall to the wall behind the F-row;
 - a cross-stitch of X-braces between them, `TIE_LATTICE_ROWS` (2) per bay, which carries on through the two end
@@ -109,7 +112,10 @@ and at the foot of the F-row wall, 1 mm above the plate. The side tabs (y −101
 ![The same from below, with the cut-off tabs at the walls](../../pics/case-tie-bars-v0.3-underside.png)
 ![Left end cut away, from below: the tabs to the front, side and F-row walls](../../pics/case-tie-bars-v0.3-left-side.png)
 
-A voxel FE of the free top frame, with the lattice still in (2026-12-19, scratch study), against no bars:
+In an FDM print the lattice also holds the frame down: printed upright (wall rim on the bed), its underside lies on
+the bed with the rim, which takes the bed contact from 30 to 83 cm².
+
+A voxel FE of the free top frame, with the lattice still in (2026-12-19, scratch study, made for MJF PA12), against no bars:
 
 | | beams only | beams + cross-stitch |
 | --- | --- | --- |
@@ -123,8 +129,9 @@ A voxel FE of the free top frame, with the lattice still in (2026-12-19, scratch
 | back rim's Z bow, front and back edges shrink more (0.07 mm) | 0.14 mm | 0.27 mm (worse) |
 
 The warp rows are proxies: an assumed 0.1 % uneven shrink, not a prediction of the real print. Once the lattice is
-cut, an elastic frame springs back to its barless shape. It only keeps what the PA12 relaxes into while it
-cools held in the powder, and how much that is isn't known.
+cut, an elastic frame springs back to its barless shape. It only keeps what the plastic relaxes into while it cools
+held in shape. The study had MJF in mind, where a part cools slowly in the powder; an FDM print cools layer by layer on
+the bed, so the frame may still spring back some when the lattice is cut out. How much isn't known for either process.
 
 ## Hardware and assembly
 
@@ -136,10 +143,19 @@ cools held in the powder, and how much that is isn't known.
   0.6 mm short of the hole bottom); an M3 × 14 would bottom out.
 - Rubber feet of your choice, at least 2 mm tall so a slightly warped floor doesn't rock (the bottom is flat, no recesses).
 
-1. Solder switches to the plate + PCB as usual.
-2. Lay the top frame face-down on a towel, keycaps off, and drop the plate + PCB into it switches-first, with
+1. Cut the tie bars out of the top frame, before any electronics go near it. From the open underside, snip the 18 tabs with
+   flush cutters in the 3 mm gap between the lattice and the walls; don't twist or snap them off. The lattice drops out
+   in one piece.
+   - The 12 stubs at the front and sides stay hidden under the lips and need no sanding.
+   - Trim the 6 stubs at the wall behind the F-row to under 1 mm: that wall is only 1 mm behind the edge of the opening,
+     so longer ones would show.
+   - If you file anything, wear an N95/FFP2 mask and gloves and wet the part: carbon-fibre dust irritates and can
+     conduct. Clean the frame before going on.
+   - Don't sand the visible faces: they turn fuzzy and grey.
+2. Solder switches to the plate + PCB as usual.
+3. Lay the top frame face-down on a towel, keycaps off, and drop the plate + PCB into it switches-first, with
    the Pico's USB connector at the frame's USB opening. The plate sits in the frame's pocket on the 10 boss faces.
-3. Lower the bottom case onto it and drive the screws through the bottom case and the plate into the inserts.
+4. Lower the bottom case onto it and drive the screws through the bottom case and the plate into the inserts.
    The plate is clamped between the two sets of bosses and the shells close on the seam below it.
 
 The bezel has no BOOTSEL hole: flash via the firmware's bootloader keycode (e.g. QMK `QK_BOOT` or Bootmagic).
