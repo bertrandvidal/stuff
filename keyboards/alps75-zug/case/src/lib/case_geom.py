@@ -164,6 +164,12 @@ TIE_BAR_TOP_GAP = 1.0           # beam top below the front lip's underside
 TIE_BAR_END_GAP = 3.0           # beam end to the wall face it is tabbed to (cutter access)
 TIE_BAR_TAB_W = 1.2             # tab width (X); JLC3DP's wall check wants >= 0.8
 TIE_BAR_TAB_H = 2.0             # tab height (Z), from PLATEAU_RIB_GAP above the plate up
+# Cross-stitch between the tie bars: TIE_LATTICE_ROWS X-braces stacked front to back in every bay, and in
+# the two end bays out to the side walls, tabbed to them the same way under the side lips. The braces run
+# between node rows that start TIE_LATTICE_MARGIN inside the key opening, front and back. With 2 rows the
+# side nodes miss the bosses on the side walls; check that again before changing either number.
+TIE_LATTICE_ROWS = 2            # 0 = tie bars only
+TIE_LATTICE_MARGIN = 5.0
 RIB_ROOT_R = 1.0          # concave fillet where every rib meets the panel, floor or a wall
 # Concave fillets in the shells' inside corners, all the way round. Each wall and the panel or floor
 # it meets form an open L section along every rail; the fillet stiffens it. Neither can stop partway:
@@ -381,9 +387,11 @@ def _plateau_wall():
     return wall
 
 
-def _tie_bars(tab_w=TIE_BAR_TAB_W, tab_h=TIE_BAR_TAB_H, end_gap=TIE_BAR_END_GAP):
+def _tie_bars(tab_w=TIE_BAR_TAB_W, tab_h=TIE_BAR_TAB_H, end_gap=TIE_BAR_END_GAP, rows=TIE_LATTICE_ROWS):
     """Sacrificial beams across the key opening, one per plateau rib, tabbed to the front wall and to the
-    F-row wall. The beam runs from the frame's bottom (SPLIT_Z) to TIE_BAR_TOP_GAP under the front lip."""
+    F-row wall. The beam runs from the frame's bottom (SPLIT_Z) to TIE_BAR_TOP_GAP under the front lip.
+    `rows` X-braces per bay tie the beams to each other and to the side walls, so once the tabs are cut
+    the whole lattice drops out of the frame's open bottom in one piece."""
     t = TIE_BAR_T
     y_front = INNER_Y0                                                    # front wall's inner face
     y_back = key_area()[3] + KEY_OPENING_MARGIN + PLATEAU_RIB_SETBACK     # F-row wall's front face
@@ -395,7 +403,30 @@ def _tie_bars(tab_w=TIE_BAR_TAB_W, tab_h=TIE_BAR_TAB_H, end_gap=TIE_BAR_END_GAP)
         out.append(_box(x - t / 2, y_front + end_gap, x + t / 2, y_back - end_gap, z0, z1))
         out.append(_box(x - tab_w / 2, y_front - 0.5, x + tab_w / 2, y_front + end_gap + 0.5, tz0, tz1))
         out.append(_box(x - tab_w / 2, y_back - end_gap - 0.5, x + tab_w / 2, y_back + 0.5, tz0, tz1))
+    if not rows:
+        return out
+
+    ky0, ky1 = key_area()[1] - KEY_OPENING_MARGIN, key_area()[3] + KEY_OPENING_MARGIN     # the opening
+    ya, yb = ky0 + TIE_LATTICE_MARGIN, ky1 - TIE_LATTICE_MARGIN
+    ys = [ya + (yb - ya) * k / rows for k in range(rows + 1)]
+    xl, xr = INNER_X0 + end_gap + t / 2, INNER_X1 - end_gap - t / 2                       # nodes at the side walls
+    for y in ys:
+        out += [_cyl(x, y, t, z0, z1) for x in (xl, xr)]
+        out.append(_box(INNER_X0 - 0.5, y - tab_w / 2, xl, y + tab_w / 2, tz0, tz1))
+        out.append(_box(xr, y - tab_w / 2, INNER_X1 + 0.5, y + tab_w / 2, tz0, tz1))
+    xs = [xl, *_plateau_rib_xs(), xr]
+    for xa, xb in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            for p, q in (((xa, y0), (xb, y1)), ((xa, y1), (xb, y0))):
+                out.append(_brace(p, q, t, z0, z1))
     return out
+
+
+def _brace(p, q, t, z0, z1):
+    """An upright web of thickness t from plan point p to q."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    box = bd.Box(math.hypot(dx, dy), t, z1 - z0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    return bd.Pos((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z0) * bd.Rot(0, 0, math.degrees(math.atan2(dy, dx))) * box
 
 
 def make_top_frame(tie_bars=None):

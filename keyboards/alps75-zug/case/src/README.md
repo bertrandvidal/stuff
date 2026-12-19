@@ -93,26 +93,34 @@ these stiffness gains over the old 10.9 mm tray: twist ×1.49, lengthwise bow ×
 Diagonal ribs are the layout that adds stiffness against twist. Ribs along X or Y add almost none. That
 comparison is a stiffness comparison: some MJF warp comes from uneven cooling, which stiffness doesn't fight.
 
-**Sacrificial tie bars (top frame, off: `TIE_BARS = False`).** `_tie_bars()` can add 6 beams across the key
-opening, one at each plateau rib's x, from the front wall to the wall behind the F-row. Each is 2 mm thick,
-from the frame's bottom (z 1.5) to 1 mm under the front lip (z 8.5), and stops 3 mm short of both walls (room
-for flush cutters). A 1.2 × 2 mm tab at z 5.5 – 7.5 joins each end to its wall, so after cutting, the stubs sit under the front
-lip and at the foot of the F-row wall, 1 mm above the plate and out of sight. They add 10.3 cm³ (+9.5 %).
-A voxel FE of the free top frame (2026-12-17, scratch study) gave these gains, with the bars still on:
+**Sacrificial tie bars (top frame, off: `TIE_BARS = False`).** `_tie_bars()` can add a lattice across the key
+opening, to be cut out before assembly:
 
-- front rail in Y (in plan): ×6.4 at the middle span, ×3.6 at the side spans;
-- front rail sag in Z: ×1.12 – 1.25;
-- lengthwise bow: ×1.24;
-- twist: about ×1.03.
+- 6 beams, one at each plateau rib's x, from the front wall to the wall behind the F-row;
+- a cross-stitch of X-braces between them, `TIE_LATTICE_ROWS` (2) per bay, which carries on through the two end
+  bays to the left and right walls. 0 rows leaves only the beams.
 
-Fusing the bars to the walls over their full section instead of through tabs gives only about 25 % more. In the
-warp proxies, the bars cut the front-to-back shrink ×0.12 and the in-plan wobble of the rims ×0.3 – 0.7. The
-biggest number, the front rim's bow in Z, drops only 6 – 22 %. One proxy gets worse: because the bars sit low,
-holding the front-to-back distance adds some Z curl to the rims. Two limits:
+Everything is 2 mm thick, from the frame's bottom (z 1.5) to 1 mm under the front lip (z 8.5), and stops 3 mm
+short of the walls (room for flush cutters). 18 tabs of 1.2 × 2 mm at z 5.5 – 7.5 hold it: 6 front, 6 back, 3 on
+each side. Once they are cut, the lattice drops out of the open bottom in one piece. The stubs sit under the front and side lips
+and at the foot of the F-row wall, 1 mm above the plate. The side tabs (y −101, −48, 5) miss the bosses there.
 
-- What the bars fix is mostly in plan, and the plate's pocket and a finger already correct that at assembly.
-- Once the bars are cut, an elastic frame springs back to its barless shape. The bars only keep what the PA12
-  relaxes into while it cools held in the powder, and how much that is isn't known.
+A voxel FE of the free top frame, with the lattice still in (2026-12-19, scratch study), against no bars:
+
+| | beams only | beams + cross-stitch |
+| --- | --- | --- |
+| added material | 10.3 cm³ (+9.5 %) | 37.3 cm³ (+35 %) |
+| front rail in plan, middle / side spans | ×6.4 / ×3.6 | ×12.9 / ×5.8 |
+| front rail sag in Z, middle / side spans | ×1.25 / ×1.12 | ×1.48 / ×1.25 |
+| lengthwise bow | ×1.25 | ×1.39 |
+| twist | ×1.02 | ×1.15 |
+| front rim's Z bow, panel shrinks more than the walls (1.78 mm) | −6 % | −12 % |
+| front rim's Z bow, top and bottom shrink more than the middle (1.80 mm) | −22 % | −65 % |
+| back rim's Z bow, front and back edges shrink more (0.07 mm) | 0.14 mm | 0.27 mm (worse) |
+
+The warp rows are proxies: an assumed 0.1 % uneven shrink, not a prediction of the real print. Once the lattice is
+cut, an elastic frame springs back to its barless shape. It only keeps what the PA12 relaxes into while it
+cools held in the powder, and how much that is isn't known.
 
 ## Hardware and assembly
 
