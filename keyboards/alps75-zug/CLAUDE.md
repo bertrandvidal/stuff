@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 alps75-zug: a 75 % keyboard (88 keys) rebuilt from an Apple Extended Keyboard II. It reuses the AEK's
 Alps SKCM switches, caps and plate-mount stabilisers on a new KiCad PCB with a Raspberry Pi Pico (RP2040),
-a laser-cut 1.2 mm plate and a 3D-printed sandwich case, and runs QMK/VIA firmware. The current revision
+a laser-cut 1.2 mm plate and a 3D-printed sandwich case (FDM PA12-CF), and runs QMK/VIA firmware. The current revision
 is **v0.3**. Everything is ordered from JLC (PCB + diode assembly, case, plate); `ORDERING.md` covers
 the orders and the last-verified numbers. The firmware has not run on hardware yet.
 

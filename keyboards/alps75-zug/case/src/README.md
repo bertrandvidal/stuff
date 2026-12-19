@@ -1,7 +1,8 @@
 # alps75-zug case — model catalog
 
-Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for PC or ABS
-(print service or injection moulding: each part is one piece, ~350 x 169 mm).
+Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, to be printed
+by JLC3DP in FDM PA12-CF (carbon-fibre-filled nylon 12, black). Each part is one piece, ~350 x 169 mm. The choice
+of process and the order note are in `ORDERING.md`, section 2.
 
 | Model | Output | What it is |
 | --- | --- | --- |
@@ -34,7 +35,7 @@ Kerf is left at 0 -- cutting services apply their own compensation.
 The STLs in `STL/` come from `export_stl.py`, **not** from a `@stl` door. cadgen's mesher leaves
 a few open edges in both shells -- 4 in the top frame, 6 in the bottom case -- at every chord and
 angle tolerance, and print services flag that as a non-watertight mesh. build123d's own exporter
-tessellates the same solids closed, so the fab STLs are written from there. All three are verified
+tessellates the same solids closed, so the fab STLs are written from there. All four are verified
 watertight, with outward normals, no degenerate triangles, and mesh volumes within 0.02% of the
 solids they come from. Those are the STEP solids, except for the top frame: `case_top.stl` has the
 sacrificial tie bars (145.0 cm³) and `case_top.step` doesn't (107.6 cm³). Re-run `export_stl.py`
@@ -75,7 +76,7 @@ to the plate, the screws pull out overall bow and twist. The ribs stiffen what t
   middle bosses, and turns the back rail into a channel with the ribs as bulkheads. Each of its 7 bays has
   one rounded opening (`SOUND_PORT_*`), 4.5 mm tall, 3 mm clear of the ribs, with 4 mm of wall left under the
   panel and 2 mm above the wall's bottom edge, so sound from the cavity under the plateau still reaches the
-  key area. The cells behind it stay open at the bottom, so no MJF powder is trapped. A 2.5 mm rounded fill runs all round the inside corner where the
+  key area. The cells behind it stay open at the bottom, so support material (or powder, in MJF) can be taken out. A 2.5 mm rounded fill runs all round the inside corner where the
   panel meets the walls (`PANEL_INNER_FILLET`): along the front, up both side rails with the ramp, and along the back.
 - **Bottom case:** a criss-cross of 2 × 2 mm ribs at ±45°, 38 mm apart, from wall to wall. The floor sits
   2 mm lower, so the PCB keeps 3 mm of air above the ribs and the ribs can run anywhere under it. A 38 mm
@@ -93,7 +94,7 @@ A voxel FE comparison of the simplified tray (2026-12-09, PA12, scratch study, n
 these stiffness gains over the old 10.9 mm tray: twist ×1.49, lengthwise bow ×1.64, and the floor's middle
 ×1.20. The 2 mm of extra wall height accounts for most of the twist and bow gain (×1.39 and ×1.57 alone).
 Diagonal ribs are the layout that adds stiffness against twist. Ribs along X or Y add almost none. That
-comparison is a stiffness comparison: some MJF warp comes from uneven cooling, which stiffness doesn't fight.
+comparison is a stiffness comparison: some print warp comes from uneven cooling, which stiffness doesn't fight.
 
 **Sacrificial tie bars (top frame, print file only: `TIE_BARS = True`).** `_tie_bars()` adds a lattice across the key
 opening of `STL/case_top.stl`, to be cut out before assembly (step 1 of "Hardware and assembly").

@@ -45,7 +45,7 @@ the earlier left-third piece (cut at x = 104.07) kept.
 
 ## What a print does and doesn't tell you
 
-FDM prints holes a little undersize and outer walls a little oversize, and it shrinks differently
-from the final PC/ABS or resin part. Use this piece to check positions and clearances (screw holes
+FDM prints holes a little undersize and outer walls a little oversize. The final case is an FDM print
+too, but in PA12-CF on JLC3DP's printers, which shrinks differently from PLA or PETG at home. Use this piece to check positions and clearances (screw holes
 against the plate, the USB plug against its cutout, the Pico under the solid bezel, the plate edge
 against the walls, the switch pins above the floor), not fine tolerances.

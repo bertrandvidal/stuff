@@ -5,7 +5,7 @@ Three orders, all under the same JLCPCB account, independent of each other:
 | What | Where | Upload | Status (2026-10-03) |
 | --- | --- | --- | --- |
 | PCB + 88 diodes assembled | [jlcpcb.com](https://jlcpcb.com) | `fab/alps75-zug-gerbers.zip`, then `fab/alps75-zug-bom-jlc.csv` + `fab/alps75-zug-cpl-jlc.csv` | **Ordered:** 5 PCBs with assembly |
-| Case: top frame + bottom case (+ insert practice coupon) | [jlc3dp.com](https://jlc3dp.com) | `case/STL/case_top.stl`, `case/STL/case_bottom.stl`, `case/STL/insert_coupon.stl` | Not ordered yet |
+| Case: top frame + bottom case (+ insert practice coupon) | [jlc3dp.com](https://jlc3dp.com) | `case/STL/case_top.stl`, `case/STL/case_bottom.stl`, `case/STL/insert_coupon.stl` | Not ordered yet (2026-12-19). Process chosen: FDM, PA12-CF |
 | Plate (1.2 mm sheet metal) | [jlccnc.com](https://jlccnc.com) — Sheet Metal | `case/STEP/plate.step` (+ `case/DXF/plate.dxf` as the 2D reference) | **Ordered:** 1 plate |
 
 The PCB and plate orders fix the v0.3 board and plate files. Only the case can still change before it's
@@ -15,7 +15,7 @@ v0.3 changes the case (3 mm of air under the PCB instead of 10, a 1.0 mm deep "z
 instead of 0.6 mm, the seam between the shells moved 1.8 mm below the plate so the plate sits hidden
 in a pocket of the top frame, and a top frame 1 mm taller that ramps up beside the number and F-rows to a
 back plateau under the F-row keycap skirts, and stiffening ribs, a wall behind the F-row and rounded inside corners against print warping in both shells,
-with the bottom case 2 mm deeper to fit its floor ribs), the plate's 10 M3 holes (Ø3.8 instead of Ø3.2, to absorb print error in the case)
+with the bottom case 2 mm deeper to fit its floor ribs, and sacrificial tie bars in the top frame's print file), the plate's 10 M3 holes (Ø3.8 instead of Ø3.2, to absorb print error in the case)
 and, on the PCB, only the F.Silk legend, which now reads "alps75-zug - v0.3 - 2026".
 The PCB's copper, outline and drills, and the rest of the plate, are unchanged from v0.2.
 
@@ -26,10 +26,10 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   and CPL byte for byte. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
   silkscreen warnings (see `fab/README.md`).
   If the board changes, rerun `fab/export.sh` first.
-- **Case (re-checked 2026-12-16, after rounding the inside corners of both shells all round, adding the wall behind the F-row and removing the tall ribs on the inside of the bottom case's back wall):** all three STLs are one watertight solid each (0 non-manifold edges):
+- **Case (re-checked 2026-12-19, after turning on the top frame's sacrificial tie bars and resizing the insert coupon):** all three STLs are one watertight solid each (0 non-manifold edges):
   top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 12.90 mm
-  (to the boss tops; its rim is 11.10 mm tall), insert coupon 30.00 × 30.00 × 15.00 mm. Volumes: top 107.6 cm³,
-  bottom 218.0 cm³. The "zug" engraving is 1.0 mm
+  (to the boss tops; its rim is 11.10 mm tall), insert coupon 30.00 × 30.00 × 15.00 mm. Volumes: top 145.0 cm³
+  with the tie bars (107.6 cm³ once they are cut out), bottom 218.0 cm³, coupon 8.7 cm³. The "zug" engraving is 1.0 mm
   deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
   No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
   thickness scan of each STL and horizontal sections every 1–2 mm found none (2026-12-07; rerun on 2026-12-08 around
@@ -38,7 +38,10 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   Rerun on 2026-12-09 with the ribs (ray-cast scan, ~15 000 / ~23 000 valid samples): thinnest 1.50 mm in the top frame
   (a ridge between two engraved strokes) and 1.30 mm in the bottom case (the upper boss walls, unchanged).
   The scan wasn't rerun for the 2026-12-16 changes: the inside-corner fillets only add material in corners,
-  and the new wall is 2 mm thick everywhere, with 2 mm or more of wall around its sound openings.
+  and the new wall is 2 mm thick everywhere, with 2 mm or more of wall around its sound openings. Nor for the tie bars and
+  the coupon: the lattice is 2 mm thick and its tabs 1.2 mm, and the coupon's thinnest walls are the 2 mm around its insert holes.
+  For FDM, JLC3DP recommends walls of 1.6 mm and takes 1.2 mm at least. The thinnest upright walls are the 1.2 mm tie
+  tabs, which get cut off, and the 1.3 mm upper boss walls of the bottom case. The 1.0 mm counterbore ceilings lie flat.
   After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/export_stl.py` (see `case/src/README.md`).
 - **Plate:** `plate.step` is one solid, 342.963 × 162.168 × 1.200 mm, and `plate.dxf` has the same
   111 cutouts: 88 switches, 12 stabiliser slots, 10 Ø3.8 M3 holes and the BOOTSEL opening. Narrowest
@@ -66,15 +69,35 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
    (one part per file, mm). The coupon is a 30 × 30 × 15 mm block with 4 copies of the top frame's insert bosses, to
    practise pressing inserts in before doing the real ones. Order it in the same material and settings as the top
    frame, printed the same way up (rim down): the fit of the inserts depends on all three. Its size is JLC3DP's
-   minimum for PA12-CF, so don't scale or trim it.
-2. **Process / material — recommended: MJF, PA12-HP nylon** (black if the dye option is offered).
+   minimum for PA12-CF, so don't scale or trim it. `case_top.stl` carries a lattice of sacrificial tie bars across the key
+   opening, which you cut out before assembly (see `case/src/README.md`, "Hardware and assembly").
+2. **Process / material — chosen: FDM → PA12-CF** (carbon-fibre-filled nylon 12; black is the only colour).
    | Process | Fits 350 × 169 mm? | Heat-set inserts | Surface |
    | --- | --- | --- | --- |
-   | **MJF PA12** | yes (max 370 × 276 mm) | yes, melt in well | fine grain, no support marks |
+   | **FDM PA12-CF** (chosen) | yes (max 580 × 480 × 480 mm) | yes | layer lines, "slightly smoother to the touch than ABS, ASA, PLA" (JLC3DP); support marks where supports touch |
+   | MJF PA12 (alternative) | yes (max 370 × 276 mm) | yes, melt in well | fine grain, no support marks |
+   | FDM ABS (fallback) | yes (max 580 × 480 mm) | yes | visible layer lines; warps more and is less stiff than PA12-CF |
    | SLA resin | yes (max 780 × 780 mm) | **no** — resin doesn't melt; they'd have to be glued in | smoothest |
-   | FDM ABS | yes (max 580 × 480 mm) | yes | visible layer lines; large flat parts warp |
    | SLS nylon | **no** — max 350 × 350 mm, 0.04 mm margin | — | — |
-3. **Threaded-insert service: don't select it.** It needs ≥ 3 mm of wall around each insert and a flat
+
+   PA12-CF is over twice as stiff as ABS (flexural modulus 3532 against 1530 MPa); its heat deflection
+   temperature is 105 °C.
+   Filling a plastic with carbon fibre generally makes it warp less in FDM; that is common FDM experience, not a
+   JLC3DP figure.
+   Other FDM materials (JLC3DP's pages, 2026-12-19): PLA-P, TPU and PEBA (250 × 250 × 300 mm) and ABS-ESD
+   (250 × 250 × 250 mm) are too small. For ASA the pages disagree (580 × 480 or 250 × 250 mm). PC-ABS, PPA-CF, PLA-C
+   and PEKK have no published size.
+3. **Order note.** Paste this in:
+   > case_top: the lattice in the key opening is part of the model, not support material. Please leave it in. Print this
+   > part rim down (open side on the bed), so that supports and their marks stay on hidden faces, and keep the
+   > 10 insert holes free of support. insert_coupon: same orientation (rim down), material and settings as case_top,
+   > holes free of support. case_bottom: print floor down.
+4. **Check before paying:**
+   - **Bottom case height.** JLC3DP's PA12-CF page asks for parts of at least 30 × 30 × 15 mm, its design guideline
+     for 30 × 30 × 10 mm. The bottom case is 12.9 mm tall, under the stricter figure: ask JLC3DP to confirm they take it.
+   - **Surcharges.** Parts with a longest side of 250 mm or more cost from $8 extra each, so both shells do. "Numerous
+     thin supports" and hollow structures cost from $8 more, which the tie bars in the top frame might trigger.
+5. **Threaded-insert service: don't select it.** It needs ≥ 3 mm of wall around each insert and a flat
    ≥ 14 × 14 mm around it; the top-frame bosses have 2 mm (Ø8 around a Ø4 hole). Press the 10 inserts in
    yourself with a soldering iron (Ø4.0 × 5 mm holes, for the McMaster-Carr 94459A769 inserts below).
 
@@ -89,18 +112,24 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
 
 ## Risks to decide on before paying
 
-- **Printed-case tolerance vs the metal plate.** JLC3DP quotes ± 0.4 % above 100 mm for nylon/FDM
-  (± 0.3 % for resin): up to ± 1.4 mm over the case's 344 mm inner width. Typical prints do better than
-  the quoted limit, but it isn't guaranteed.
+- **Printed-case tolerance vs the metal plate.** JLC3DP quotes ± 0.3 mm within 100 mm and ± 0.4 % above for FDM:
+  up to ± 1.4 mm over the case's 344 mm inner width. Typical prints do better than the quoted limit, but it
+  isn't guaranteed.
   - **Screw holes.** The plate's Ø3.8 holes leave 0.4 mm of play per side around an M3 screw, so they
     absorb about 0.8 mm (0.24 %) of error in the boss spacing across the 335 mm between the end holes.
     If a screw doesn't drop in, don't force it (that strains the nylon bosses and the inserts): open the
     hole up with a step drill and cutting oil, or file it into a short slot along X.
-  - **Side clearance.** The plate has only 0.5 mm to the wall on each side. That is `PLATE_GAP` in
+    The bottom case's own Ø3.4 screw holes can be tight too: JLC3DP quotes ± 0.4 mm on FDM holes, and they generally
+    come out small. If a screw binds there, run a 3.4 mm drill through by hand. The same goes for the Ø4.0 insert
+    holes, with a 4.0 mm drill; try the insert coupon first.
+  - **Side clearance (open).** The plate has only 0.5 mm to the wall on each side, which is also JLC3DP's minimum
+    clearance between FDM parts that go together, so there is nothing to spare. That is `PLATE_GAP` in
     `case/src/lib/case_geom.py`, a case-only setting, so it can still be widened before ordering the case.
 - **Warping.** JLC3DP's engineering review (2026-12-09, repeated on 2026-12-16 after the ribs) flags both shells as at high risk of deformation
   and warping: they are long, flat and frame-like. The stiffening ribs (see `case/src/README.md`) reduce the
-  effect, but the flag comes from the size of the parts and won't go away. To go ahead you accept the risk:
+  effect, but the flag comes from the size of the parts and won't go away. Both reviews predate the choice of FDM
+  PA12-CF. Carbon fibre should help against warping, and the tie bars hold the top frame's long opening while it
+  prints, but the frame may still spring back some when they are cut out. To go ahead you accept the risk:
   warping is then no grounds for a reprint. In use, the 10 screws pull each shell against the steel plate and
   PCB, which takes out most overall bow and twist. What can stay is an uneven seam between screws and a floor
   that rocks on the desk, so use rubber feet at least 2 mm tall.
@@ -135,7 +164,8 @@ Fasteners, **ordered from McMaster-Carr** (recorded 2026-12-08):
 
 [JLCPCB PCBA capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) ·
 [JLC3DP design guidelines](https://jlc3dp.com/help/article/3d-printing-design-guideline) ·
-[JLC3DP materials](https://jlc3dp.com/help/article/3d-printing-materials-choosing-guideline) ·
+[JLC3DP PA12-CF](https://jlc3dp.com/help/article/PA12-CF-Plastic) ·
+[JLC3DP special charges](https://jlc3dp.com/help/article/218-3D-Printing-Special-Charges-Case) ·
 [JLC3DP threaded-insert service](https://jlc3dp.com/help/article/threaded-insert-service) ·
 [JLCCNC sheet metal](https://jlccnc.com/sheet-metal-fabrication) ·
 [JLCCNC sheet-metal ordering](https://jlccnc.com/help/article/how-to-place-a-sheet-metal-order)

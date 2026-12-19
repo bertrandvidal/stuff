@@ -1,4 +1,8 @@
-"""Top frame of the alps75-zug case (print in PC or ABS, top face up is NOT recommended: print upside down)."""
+"""Top frame of the alps75-zug case (print in PA12-CF, FDM, rim down).
+
+The top isn't flat (front bezel, ramp, back plateau). Upside down it would rest on the plateau only, with
+supports on the visible faces; rim down, they stay inside, on hidden ones.
+"""
 from cadgen import srgb, step
 
 from lib.case_geom import make_top_frame

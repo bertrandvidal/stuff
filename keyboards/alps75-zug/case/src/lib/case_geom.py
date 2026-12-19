@@ -129,7 +129,7 @@ RIB_REACH = 6.0           # a hole closer than this to an inner wall gets a rib 
 # and end PLATEAU_RIB_SETBACK behind the key opening so they don't show through it.
 PLATEAU_RIBS_PER_SPAN = 2
 PLATEAU_RIB_T = 2.0
-PLATEAU_RIB_GAP = 1.0           # > MJF height tolerance, so a rib never lands on the plate
+PLATEAU_RIB_GAP = 1.0           # > JLC3DP's FDM tolerance (+-0.3 mm), so a rib never lands on the plate
 PLATEAU_RIB_SETBACK = 1.0
 PLATEAU_RIB_FOOT = 4.0          # flat length at each end of the arch
 PLATEAU_RIB_CROWN = 3.0         # rib depth left under the panel at the top of the arch
@@ -164,7 +164,7 @@ TIE_BARS = True
 TIE_BAR_T = 2.0                 # beam thickness (X)
 TIE_BAR_TOP_GAP = 1.0           # beam top below the front lip's underside
 TIE_BAR_END_GAP = 3.0           # beam end to the wall face it is tabbed to (cutter access)
-TIE_BAR_TAB_W = 1.2             # tab width (X); JLC3DP's wall check wants >= 0.8
+TIE_BAR_TAB_W = 1.2             # tab width (X); JLC3DP's minimum FDM wall
 TIE_BAR_TAB_H = 2.0             # tab height (Z), from PLATEAU_RIB_GAP above the plate up
 # Cross-stitch between the tie bars: TIE_LATTICE_ROWS X-braces stacked front to back in every bay, and in
 # the two end bays out to the side walls, tabbed to them the same way under the side lips. The braces run
