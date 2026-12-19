@@ -554,28 +554,36 @@ def _floor_lattice():
 
 
 # ---- Insert practice coupon ------------------------------------------------------------
-# A straight strip of the top frame's edge carrying COUPON_BOSSES copies of its insert boss: the
-# same panel, wall, boss, rib and hole, the same distance from the wall and the same Z, so it prints
-# in the top frame's orientation and the iron meets the same 3 mm recess below the rim. Printed with
-# the case to practise pressing inserts in. It sits at the origin and is not part of the assembly.
-COUPON_BOSSES = 5
-COUPON_PITCH = 16.0
-COUPON_DEPTH = 15.0       # wall's outer face to the panel's free edge
+# Two copies of the top frame's edge, face to face, under one panel: 4 copies of its insert boss, with
+# the same wall, rib and hole, the same distance from the wall and the same Z, so it prints in the top
+# frame's orientation (rim down) and the iron meets the same 3 mm recess below the rim. Its size is the
+# smallest part JLC3DP takes in PA12-CF, exactly; the panel is thicker than the frame's to make up the
+# height. Printed with the case to practise pressing inserts in. It sits at the origin and is not part
+# of the assembly.
+COUPON_SIZE = 30.0        # square in plan
+COUPON_H = 15.0           # from the rim (SPLIT_Z) up; the panel takes whatever the frame's edge doesn't
+COUPON_PITCH = 15.0       # bosses along each wall
+COUPON_PER_WALL = 2
 HOLE_TO_WALL = min(x - INNER_X0 for x, _, _ in refs.PLATE_HOLES)   # 4.5, as in the case
+assert COUPON_PITCH * COUPON_PER_WALL <= COUPON_SIZE, "the coupon's bosses run past its open ends"
+assert COUPON_SIZE / 2 - WALL_T - HOLE_TO_WALL > TOP_BOSS_D / 2 + MIN_WALL, "the coupon's facing bosses meet"
+assert SPLIT_Z + COUPON_H >= CASE_TOP_Z, "the coupon's panel is thinner than the top frame's"
 
 
 def make_insert_coupon():
-    length = COUPON_BOSSES * COUPON_PITCH
-    wall_y = COUPON_DEPTH - WALL_T                           # inner face of the wall
-    coupon = _box(0, 0, length, COUPON_DEPTH, SPLIT_Z, CASE_TOP_Z)
-    coupon -= _box(-1, -1, length + 1, wall_y, SPLIT_Z - 1, PANEL_BOTTOM_Z)
+    y0, y1 = WALL_T, COUPON_SIZE - WALL_T                    # inner faces of the two walls
+    coupon = _box(0, 0, COUPON_SIZE, COUPON_SIZE, SPLIT_Z, SPLIT_Z + COUPON_H)
+    coupon -= _box(-1, y0, COUPON_SIZE + 1, y1, SPLIT_Z - 1, PANEL_BOTTOM_Z)
 
-    y = wall_y - HOLE_TO_WALL
-    xs = [COUPON_PITCH / 2 + i * COUPON_PITCH for i in range(COUPON_BOSSES)]
-    h = TOP_BOSS_D / 2
-    coupon += [_cyl(x, y, TOP_BOSS_D, PLATE_TOP_Z, PANEL_BOTTOM_Z + 0.5) for x in xs]
-    coupon += [_box(x - h, y, x + h, wall_y + 1, PLATE_TOP_Z, PANEL_BOTTOM_Z + 0.5) for x in xs]
-    coupon -= [_cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH) for x in xs]
+    x_mid = (COUPON_PER_WALL - 1) / 2
+    xs = [COUPON_SIZE / 2 + (i - x_mid) * COUPON_PITCH for i in range(COUPON_PER_WALL)]
+    h, z1 = TOP_BOSS_D / 2, PANEL_BOTTOM_Z + 0.5
+    for x in xs:
+        # (hole centre, rib from there to 1 mm inside the wall)
+        for y, rib in ((y0 + HOLE_TO_WALL, (y0 - 1, y0 + HOLE_TO_WALL)), (y1 - HOLE_TO_WALL, (y1 - HOLE_TO_WALL, y1 + 1))):
+            coupon += _cyl(x, y, TOP_BOSS_D, PLATE_TOP_Z, z1)
+            coupon += _box(x - h, rib[0], x + h, rib[1], PLATE_TOP_Z, z1)
+            coupon -= _cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH)
     coupon.label = "insert_coupon"
     return coupon
 

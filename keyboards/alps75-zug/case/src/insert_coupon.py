@@ -1,4 +1,8 @@
-"""Practice piece for the heat-set inserts: five copies of the top frame's insert boss (print it with the case)."""
+"""Practice piece for the heat-set inserts: four copies of the top frame's insert boss in a 30 x 30 x 15 mm block.
+
+Print it with the case, in the top frame's material, settings and orientation (rim down): how tightly
+an insert fits depends on all three.
+"""
 from cadgen import srgb, step
 
 from lib.case_geom import make_insert_coupon

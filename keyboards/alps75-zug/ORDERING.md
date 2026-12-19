@@ -28,7 +28,7 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   If the board changes, rerun `fab/export.sh` first.
 - **Case (re-checked 2026-12-16, after rounding the inside corners of both shells all round, adding the wall behind the F-row and removing the tall ribs on the inside of the bottom case's back wall):** all three STLs are one watertight solid each (0 non-manifold edges):
   top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 12.90 mm
-  (to the boss tops; its rim is 11.10 mm tall), insert coupon 80.00 × 15.00 × 11.00 mm (unchanged). Volumes: top 107.6 cm³,
+  (to the boss tops; its rim is 11.10 mm tall), insert coupon 30.00 × 30.00 × 15.00 mm. Volumes: top 107.6 cm³,
   bottom 218.0 cm³. The "zug" engraving is 1.0 mm
   deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
   No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
@@ -63,8 +63,10 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
 ## 2. Case — jlc3dp.com
 
 1. **3D Printing → Upload** `case/STL/case_top.stl`, `case/STL/case_bottom.stl` and `case/STL/insert_coupon.stl`
-   (one part per file, mm). The coupon is a small strip with 5 copies of the top frame's insert bosses, to
-   practise pressing inserts in before doing the real ones. Print it in the same process and material as the case.
+   (one part per file, mm). The coupon is a 30 × 30 × 15 mm block with 4 copies of the top frame's insert bosses, to
+   practise pressing inserts in before doing the real ones. Order it in the same material and settings as the top
+   frame, printed the same way up (rim down): the fit of the inserts depends on all three. Its size is JLC3DP's
+   minimum for PA12-CF, so don't scale or trim it.
 2. **Process / material — recommended: MJF, PA12-HP nylon** (black if the dye option is offered).
    | Process | Fits 350 × 169 mm? | Heat-set inserts | Surface |
    | --- | --- | --- | --- |

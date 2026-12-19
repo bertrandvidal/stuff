@@ -7,7 +7,7 @@ Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, for P
 | --- | --- | --- |
 | `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau, tied together behind the F-row by a wall with one sound opening per bay, and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs"). The finished frame, without the sacrificial tie bars that are in the print file |
 | `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, a rounded inside corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs with 3 mm of air between them and the PCB, flat bottom |
-| `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: an 80 mm strip of the top frame's edge with 5 copies of its insert boss (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
+| `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: a 30 × 30 × 15 mm block (JLC3DP's minimum size for PA12-CF) with two facing walls like the top frame's edge and 4 copies of its insert boss, 15 mm apart (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
 | `plate_drawing.py` | `DXF/plate.dxf` | **Cut file for the plate**: flat pattern of `plate.py`, one `CUT` layer, mm, 1:1, no kerf |
 | `export_stl.py` | `STL/case_top.stl`, `STL/case_bottom.stl`, `STL/insert_coupon.stl`, `STL/plate.stl` | **Print files** for the two shells, the insert coupon and the plate (watertight; see below). `case_top.stl` also carries the sacrificial tie bars, to be cut out before assembly (see "Stiffening ribs") |
@@ -21,6 +21,7 @@ All dimensions live in `lib/case_geom.py`. `lib/refs.py` is generated from the p
 ```bash
 PY=~/.venvs/cadgen/bin/python   # cadgen==0.6.4
 $PY src/assembly.py              # builds every part it uses
+$PY src/insert_coupon.py         # the insert coupon isn't in the assembly
 $PY src/plate_drawing.py         # the DXF the cutter gets
 $PY src/export_stl.py            # the STLs the print service gets
 ```
@@ -137,7 +138,10 @@ the bed, so the frame may still spring back some when the lattice is cut out. Ho
 
 - 10 × M3 heat-set inserts, 3.4 mm installed length (McMaster-Carr 94459A769; hole Ø4.0 × 5 mm deep),
   pressed into the top frame bosses flush with the boss face. Practise on `insert_coupon` first: its
-  5 bosses are copies of the top frame's.
+  4 bosses are copies of the top frame's. Have it printed in the same material, settings and orientation
+  as the top frame (rim down), because the fit of the insert depends on them: JLC3DP quotes ±0.4 mm on FDM
+  holes, and they tend to come out small. The insert's pilot is Ø3.91. If it won't start in the hole, open
+  the holes up with a 4.0 mm drill, turned by hand.
 - 10 × M3 × 10 socket-head cap screws (ISO 4762, McMaster-Carr 91292A113), from underneath. They reach
   2.4 mm into the inserts. An M3 × 12 also fits and uses the insert's full length (it ends at 8.9,
   0.6 mm short of the hole bottom); an M3 × 14 would bottom out.
