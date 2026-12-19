@@ -105,6 +105,10 @@ short of the walls (room for flush cutters). 18 tabs of 1.2 × 2 mm at z 5.5 –
 each side. Once they are cut, the lattice drops out of the open bottom in one piece. The stubs sit under the front and side lips
 and at the foot of the F-row wall, 1 mm above the plate. The side tabs (y −101, −48, 5) miss the bosses there.
 
+![Top frame with the tie bars and cross-stitch, from above](../../pics/case-tie-bars-v0.3-top.png)
+![The same from below, with the cut-off tabs at the walls](../../pics/case-tie-bars-v0.3-underside.png)
+![Left end cut away, from below: the tabs to the front, side and F-row walls](../../pics/case-tie-bars-v0.3-left-side.png)
+
 A voxel FE of the free top frame, with the lattice still in (2026-12-19, scratch study), against no bars:
 
 | | beams only | beams + cross-stitch |
