@@ -111,10 +111,10 @@ $KPY case/tools/extract_refs.py      # after changing the plate .jscad or the PC
 Case, run from `case/`:
 ```sh
 PY=~/.venvs/cadgen/bin/python
-$PY src/assembly.py        # builds every @step model it uses → STEP/*.step (or run one model: $PY src/case_top.py)
+$PY src/assembly.py        # builds every @step model it uses → STEP/*.step (or run one model: $PY src/case_bottom.py)
 $PY src/insert_coupon.py   # STEP/insert_coupon.step, which the assembly doesn't use
 $PY src/plate_drawing.py   # DXF/plate.dxf, the plate cut file (one CUT layer, mm, no kerf)
-$PY src/export_stl.py      # STL/case_top.stl (with the sacrificial tie bars), case_bottom.stl, insert_coupon.stl, plate.stl
+$PY src/export_stl.py      # STL/case_top.stl (the only top-frame file, with the sacrificial tie bars), case_bottom.stl, insert_coupon.stl, plate.stl
 ```
 - `@step`/`@dxf` models go through cadgen's freshness gate. `export_stl.py` has none and always rebuilds.
   Rerun it after any change to `lib/case_geom.py`.

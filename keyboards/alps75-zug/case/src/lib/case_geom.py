@@ -158,7 +158,7 @@ FLOOR_RIB_ANGLE = 45.0
 # it prints and cools. Each end is a thin tab into the wall, above the plate and out of sight: under
 # the front lip, and at the F-row wall's foot in front of a rib. The gap at each end leaves room for
 # flush cutters; the stubs left over clear the plate by PLATEAU_RIB_GAP.
-# On by default, for the print file (export_stl.py) only: case_top.py (STEP and assembly) and case-proto
+# On by default, for the print file (export_stl.py) only: assembly.py and case-proto
 # show the finished frame, so they ask for tie_bars=False.
 TIE_BARS = True
 TIE_BAR_T = 2.0                 # beam thickness (X)

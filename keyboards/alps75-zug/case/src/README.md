@@ -6,7 +6,7 @@ of process and the order note are in `ORDERING.md`, section 2.
 
 | Model | Output | What it is |
 | --- | --- | --- |
-| `case_top.py` | `STEP/case_top.step` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau, tied together behind the F-row by a wall with one sound opening per bay, and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs"). The finished frame, without the sacrificial tie bars that are in the print file |
+| `export_stl.py` (no model script of its own) | `STL/case_top.stl` | Top frame: key opening, 10 insert bosses, 1.0 mm "zug" engraving; its walls run past the plate, which sits in its pocket. The top is flat at the front, ramps up beside R1 and R0 to a back plateau just under the F-row keycap skirts, and the 3 mm panel follows that profile (hollow underneath). 6 arched ribs under the plateau, tied together behind the F-row by a wall with one sound opening per bay, and a rounded inside corner all round, where the panel meets the walls, stiffen it (see "Stiffening ribs"). The only file of the top frame, with the sacrificial tie bars to be cut out before assembly; `assembly.step` shows it without them |
 | `case_bottom.py` | `STEP/case_bottom.step` | Bottom tray: 10 counterbored screw bosses rising above its rim to the plate, a rounded inside corner all round where the floor meets the walls, a criss-cross of 2 mm floor ribs with 3 mm of air between them and the PCB, flat bottom |
 | `insert_coupon.py` | `STEP/insert_coupon.step` | Practice piece for the heat-set inserts, printed with the case: a 30 × 30 × 15 mm block (JLC3DP's minimum size for PA12-CF) with two facing walls like the top frame's edge and 4 copies of its insert boss, 15 mm apart (same boss, rib, Ø4.0 × 5 mm hole and 3 mm recess below the rim) |
 | `plate.py` | `STEP/plate.step` | The plate as a solid, built from `lib/refs.py` (extracted from the .jscad) |
@@ -37,8 +37,8 @@ a few open edges in both shells -- 4 in the top frame, 6 in the bottom case -- a
 angle tolerance, and print services flag that as a non-watertight mesh. build123d's own exporter
 tessellates the same solids closed, so the fab STLs are written from there. All four are verified
 watertight, with outward normals, no degenerate triangles, and mesh volumes within 0.02% of the
-solids they come from. Those are the STEP solids, except for the top frame: `case_top.stl` has the
-sacrificial tie bars (145.0 cm³) and `case_top.step` doesn't (107.6 cm³). Re-run `export_stl.py`
+solids they come from. Those are the STEP solids, except for the top frame, which has no STEP of its own:
+`case_top.stl` has the sacrificial tie bars (145.0 cm³) and the frame in `assembly.step` doesn't (107.6 cm³). Re-run `export_stl.py`
 after any change to `lib/case_geom.py` -- it has no freshness gate, it always rebuilds.
 
 `STL/plate.stl` is there to 3D-print a throwaway test plate (check the switches clip and the
@@ -98,7 +98,7 @@ comparison is a stiffness comparison: some print warp comes from uneven cooling,
 
 **Sacrificial tie bars (top frame, print file only: `TIE_BARS = True`).** `_tie_bars()` adds a lattice across the key
 opening of `STL/case_top.stl`, to be cut out before assembly (step 1 of "Hardware and assembly").
-`case_top.py`, so also `assembly.py`, and the `case-proto/` test piece build the frame without it
+`assembly.py` and the `case-proto/` test piece build the frame without it
 (`make_top_frame(tie_bars=False)`):
 
 - 6 beams, one at each plateau rib's x, from the front wall to the wall behind the F-row;
