@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-09-27T09:25:05",
+    "date": "2026-12-23T12:37:00",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -36,8 +36,114 @@
         "error",
         "warning"
     ],
-    "kicad_version": "10.0.6",
-    "schematic_parity": [],
+    "kicad_version": "10.0.9",
+    "schematic_parity": [
+        {
+            "description": "alps75-zug:RaspberryPi_Pico_SMD_HandSolder_Screws doesn't match footprint given by symbol (Module:RaspberryPi_Pico_SMD_HandSolder)",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 68.749687,
+                        "y": 108.4
+                    },
+                    "uuid": "4a969a0b-e2cd-43db-be19-df03ba610b3b"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Pad net (ROW5) doesn't match net given by schematic (ROW0)",
+            "items": [
+                {
+                    "description": "Pad 22 [ROW5] of U1 on B.Cu",
+                    "pos": {
+                        "x": 90.339687,
+                        "y": 118.09
+                    },
+                    "uuid": "d1874400-851b-4bfa-acde-b1d1ff77aa43"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Pad net (ROW4) doesn't match net given by schematic (ROW1)",
+            "items": [
+                {
+                    "description": "Pad 24 [ROW4] of U1 on B.Cu",
+                    "pos": {
+                        "x": 85.259687,
+                        "y": 118.09
+                    },
+                    "uuid": "4acb3ab5-e41e-403e-998a-e89cd9477c59"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Pad net (ROW3) doesn't match net given by schematic (ROW2)",
+            "items": [
+                {
+                    "description": "Pad 25 [ROW3] of U1 on B.Cu",
+                    "pos": {
+                        "x": 82.719687,
+                        "y": 118.09
+                    },
+                    "uuid": "2f3dde57-b9d7-426e-b06e-0d07e305fea8"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Pad net (ROW2) doesn't match net given by schematic (ROW3)",
+            "items": [
+                {
+                    "description": "Pad 26 [ROW2] of U1 on B.Cu",
+                    "pos": {
+                        "x": 80.179687,
+                        "y": 118.09
+                    },
+                    "uuid": "80184668-503b-43b3-8483-535a340d9ffa"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Pad net (ROW1) doesn't match net given by schematic (ROW4)",
+            "items": [
+                {
+                    "description": "Pad 27 [ROW1] of U1 on B.Cu",
+                    "pos": {
+                        "x": 77.639687,
+                        "y": 118.09
+                    },
+                    "uuid": "27c09fbb-a912-4abe-a497-1f93760efde2"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        },
+        {
+            "description": "Pad net (ROW0) doesn't match net given by schematic (ROW5)",
+            "items": [
+                {
+                    "description": "Pad 29 [ROW0] of U1 on B.Cu",
+                    "pos": {
+                        "x": 72.559687,
+                        "y": 118.09
+                    },
+                    "uuid": "38699315-87ef-4862-bb88-f18ea249a206"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        }
+    ],
     "source": "alps75-zug.kicad_pcb",
     "unconnected_items": [],
     "violations": [
@@ -53,12 +159,12 @@
                     "uuid": "d72dc20d-ab29-41c2-a2f8-b7a66f0a8762"
                 },
                 {
-                    "description": "Segment of U1 on F.Silkscreen",
+                    "description": "Segment of U1 on B.Silkscreen",
                     "pos": {
                         "x": 43.139687,
                         "y": 104.5
                     },
-                    "uuid": "c6e396c2-de2c-46f5-a2ab-c78478acfea4"
+                    "uuid": "cdf65f98-66d5-4c15-aa76-41e1df206623"
                 }
             ],
             "severity": "warning",
@@ -76,12 +182,12 @@
                     "uuid": "d72dc20d-ab29-41c2-a2f8-b7a66f0a8762"
                 },
                 {
-                    "description": "Segment of U1 on F.Silkscreen",
+                    "description": "Segment of U1 on B.Silkscreen",
                     "pos": {
                         "x": 43.139687,
                         "y": 112.3
                     },
-                    "uuid": "03cd6fc2-c580-4e08-acbc-6f01873c4f85"
+                    "uuid": "fe311f4a-ead9-400f-bee3-008efaa7e2e7"
                 }
             ],
             "severity": "warning",
@@ -99,35 +205,35 @@
                     "uuid": "d72dc20d-ab29-41c2-a2f8-b7a66f0a8762"
                 },
                 {
-                    "description": "Arc of U1 on F.Silkscreen",
-                    "pos": {
-                        "x": 43.749687,
-                        "y": 98.4
-                    },
-                    "uuid": "ac12a0b3-359f-4e4f-b67f-fcbadba02844"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_edge_clearance"
-        },
-        {
-            "description": "Silkscreen clipped by board edge",
-            "items": [
-                {
-                    "description": "Segment on Edge.Cuts",
-                    "pos": {
-                        "x": 43.249687,
-                        "y": 238.0125
-                    },
-                    "uuid": "d72dc20d-ab29-41c2-a2f8-b7a66f0a8762"
-                },
-                {
-                    "description": "Arc of U1 on F.Silkscreen",
+                    "description": "Arc of U1 on B.Silkscreen",
                     "pos": {
                         "x": 43.749738,
-                        "y": 118.399984
+                        "y": 98.400016
                     },
-                    "uuid": "f1b83e8d-7ef9-4b17-8c70-5d0f0305b1aa"
+                    "uuid": "6f6c3aab-fa6c-4f39-8385-77e365f21d29"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 43.249687,
+                        "y": 238.0125
+                    },
+                    "uuid": "d72dc20d-ab29-41c2-a2f8-b7a66f0a8762"
+                },
+                {
+                    "description": "Arc of U1 on B.Silkscreen",
+                    "pos": {
+                        "x": 43.749687,
+                        "y": 118.4
+                    },
+                    "uuid": "4187a7a3-14e3-4d5f-9631-7ec0beedfb63"
                 }
             ],
             "severity": "warning",

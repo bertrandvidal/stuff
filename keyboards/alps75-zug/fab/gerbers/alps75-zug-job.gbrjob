@@ -3,15 +3,15 @@
     "GenerationSoftware": {
       "Vendor": "KiCad",
       "Application": "Pcbnew",
-      "Version": "10.0.6"
+      "Version": "10.0.9"
     },
-    "CreationDate": "2026-09-27T09:25:03-04:00"
+    "CreationDate": "2026-12-23T12:36:58-05:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "alps75-zug",
       "GUID": "616c7073-3735-42d7-9a75-672e6b696361",
-      "Revision": "0.3"
+      "Revision": "0.4"
     },
     "Size": {
       "X": 328.0131,
