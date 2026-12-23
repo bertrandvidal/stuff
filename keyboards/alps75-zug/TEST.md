@@ -8,6 +8,8 @@ Run it on **both** boards:
 
 If a check fails on the loose board, the Pico itself is bad. If it passes on the loose board but fails on the soldered one, the problem is the soldering.
 
+This guide is for **PCB rev 0.4**, where the Pico is on the back of the board. The end of the file covers the full matrix test, the USB plug test and a column that stops working.
+
 ## Try this first: cable, port and BOOTSEL
 
 On this project the cause was never the Pico or the soldering. The USB-C clone Picos (Shutao RP2040, USB-C) have no CC resistors, and it took a cable and port change to get them to enumerate. Before you pick up the meter:
@@ -15,7 +17,7 @@ On this project the cause was never the Pico or the soldering. The USB-C clone P
 1. **Use a USB-A to USB-C cable**, not C-to-C. Without CC resistors on the Pico, a C-to-C cable gets 0 V on VBUS.
 2. **Make sure the cable carries data.** Some cables are charge-only. Check the whole chain (laptop, hub, cable) with a phone: unlock it, set USB to "File transfer", and look for it in System Information (hold Option, click the Apple menu, System Information → USB). If the phone is listed, the chain carries data.
 3. **Try different hub ports.** On this setup the Pico only appeared in a hub's USB 3 port. If it doesn't show up, try the other ports.
-4. **Hold BOOTSEL while plugging in** (the white button), keep holding for about 2 seconds, then release. "RP2 Boot" should appear in System Information → USB and an `RPI-RP2` drive in Finder.
+4. **Hold BOOTSEL while plugging in** (the white button), keep holding for about 2 seconds, then release. "RP2 Boot" should appear in System Information → USB and an `RPI-RP2` drive in Finder. On the soldered board, the button is on the back of the PCB, so the bottom case has to be off.
 
 If the Pico still doesn't appear, continue with the meter checks below.
 
@@ -25,7 +27,7 @@ Meter settings:
 - **Continuity** is the mode that beeps. **Resistance** is the Ω mode. **DC volts** is V with a straight line.
 - Black probe on a GND pin, red probe on the pin you test.
 
-Pin numbers (Pico seen from above, USB connector at the top):
+Pin numbers (Pico seen from its component side, USB connector at the top):
 
 ```
           USB
@@ -53,7 +55,42 @@ Pin numbers (Pico seen from above, USB connector at the top):
 
 Pin 1 is top left. Count down the left side, then up the right side. GND pins are 3, 8, 13, 18, 23, 28 and 38. Use any of them as your GND.
 
-If the Pico is soldered to the PCB, probe the pad or pin at the Pico's edge, not the board's traces.
+### On the soldered board: probe from the back
+
+The Pico is on the back of the PCB. Turn the board over **side to side**, so the F-row stays on the side nearest you. The Pico's USB connector now points **right**. Pin 1 is at the **top right**, next to USB.
+
+```
+            edge away from the F-row
+   pin 20                               pin 1
+      o o o o o o o o o o o o o o o o o o o o
+     |                                        |]  USB
+      o o o o o o o o o o o o o o o o o o o o
+   pin 21                               pin 40
+            edge next to the F-row
+```
+
+Pins 1–20 run right to left along the top. Pins 21–40 run left to right along the bottom. Probe the solder pads along these two edges, not the board's traces.
+
+### Pins and nets (rev 0.4)
+
+| Pin | GPIO | Net | Pin | GPIO | Net |
+| --- | --- | --- | --- | --- | --- |
+| 1 | GP0 | COL0 | 15 | GP11 | COL11 |
+| 2 | GP1 | COL1 | 16 | GP12 | COL12 |
+| 4 | GP2 | COL2 | 17 | GP13 | COL13 |
+| 5 | GP3 | COL3 | 19 | GP14 | COL14 |
+| 6 | GP4 | COL4 | 20 | GP15 | COL15 |
+| 7 | GP5 | COL5 | 21 | GP16 | COL16 |
+| 9 | GP6 | COL6 | 22 | GP17 | ROW5 |
+| 10 | GP7 | COL7 | 24 | GP18 | ROW4 |
+| 11 | GP8 | COL8 | 25 | GP19 | ROW3 |
+| 12 | GP9 | COL9 | 26 | GP20 | ROW2 |
+| 14 | GP10 | COL10 | 27 | GP21 | ROW1 |
+| | | | 29 | GP22 | ROW0 |
+
+GND is on pins 3, 8, 13, 18, 23, 28 and 38. The other pins are not connected on the PCB.
+
+The rows run in reverse order: ROW0 is on the highest GPIO. Rev 0.1–0.3 boards have the rows the other way round, so don't use this table or this firmware on them.
 
 ## Part 1: USB unplugged
 
@@ -136,3 +173,41 @@ Plug the Pico in with a USB-A to USB-C cable that you know carries data (see "Tr
 | Soldered board passes steps 1–11 but doesn't enumerate | Same as the loose board's result | Likely the Pico, not the soldering |
 
 Write down the readings for each step and bring them back, even for passing steps. Then I can narrow it down.
+
+## Full matrix test
+
+This checks all 88 positions, before or after the switches are fitted.
+
+The normal firmware leaves VIA's Test Matrix blank, and `Fn` sends nothing to the computer. So flash a test build first. From any folder, after the setup in `firmware/README.md`:
+
+```sh
+qmk compile -c -kb alps75_zug -km zug -e VIA_INSECURE=yes
+```
+
+Flash it as described in `firmware/README.md`. Then:
+
+1. Open <https://usevia.app> and load `firmware/via/alps75-zug.json` (see "VIA" in `firmware/README.md`).
+2. Open **Key Tester** and turn on **Test Matrix**.
+3. Press every key. Without switches, bridge each switch's two pads with tweezers.
+4. Every one of the 88 positions must light up, one at a time and in the right place.
+
+When you are done, flash the normal build again (`qmk compile -c -kb alps75_zug -km zug`). The test build lets any program that can talk to the keyboard read which keys are pressed.
+
+## USB plug test
+
+The soldered joints are all that hold the USB end of the Pico. Test that plugging doesn't break them. Do this before fitting the plate and switches.
+
+1. Run the full matrix test.
+2. Unplug and plug the USB cable at the Pico 20 times.
+3. Run the full matrix test again. All 88 positions must still work.
+
+## A column is dead after it used to work
+
+Every key in one column stops registering. COLn is on GPn, so the table above gives its Pico pin.
+
+1. **Confirm it.** Run the full matrix test. The whole column stays dark.
+2. **Unplug USB.** Set the meter to continuity.
+3. **Pico pin to PCB pad.** Put one probe on the Pico's own pin, on the edge of the Pico board. Put the other on the PCB's solder pad beside it. It must beep. Touch lightly: pressing hard can close a cracked joint for a moment and hide it.
+4. **No beep:** the joint is cracked. Reflow it with flux, then test again.
+5. **Beep:** check from the PCB pad to the switch. Probe both pins of a switch in that column. One of them must beep. If neither does, the break is on the PCB, in the trace or a via.
+6. **Both pass:** check that the firmware matches the board's revision. If it does, the fault is likely in the Pico itself.

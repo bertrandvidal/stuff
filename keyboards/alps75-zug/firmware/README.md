@@ -19,18 +19,30 @@ firmware/
 
 ## Hardware summary
 
+This firmware is for **PCB rev 0.4**, with the Pico on the back of the board.
+
 | | |
 |---|---|
-| MCU | Raspberry Pi Pico (RP2040), micro-USB, non-H |
+| MCU | Raspberry Pi Pico-compatible RP2040, USB-C clone (Shutao), no headers |
 | Matrix | 6 rows × 17 columns, 88 keys |
 | Columns | `GP0`–`GP16` |
-| Rows | `GP17`–`GP22` |
+| Rows | `GP22`, `GP21`, `GP20`, `GP19`, `GP18`, `GP17` (rows 0–5) |
 | Diodes | `COL2ROW` — column → switch → diode anode, cathode → row |
 | USB | VID `0xBE27`, PID `0x5A75` |
 
 The VID/PID pair is self-assigned. There is no registry for hobby boards; it
 only has to be unique among the boards you own, and VIA uses it to match this
 definition to the connected keyboard.
+
+### Older boards: rev 0.1–0.3
+
+Rev 0.1–0.3 boards wire the rows the other way round: `GP17`–`GP22` for rows 0–5.
+The last firmware source that matches them is commit `a04f761`. Build from that
+commit for those boards. **Don't flash a rev 0.4 build onto them**, or a rev 0.1–0.3
+build onto a rev 0.4 board: the keys register from the wrong row.
+
+If you did, hold the **left Ctrl** key while plugging in. With the rows reversed,
+that is the key Bootmagic reads, so it gets you back into the bootloader.
 
 ## Setup
 
@@ -75,17 +87,21 @@ BOOTSEL button:
 
 ### Later flashes
 
-The case has **no BOOTSEL hole**, so there are two ways into the bootloader:
+The case has **no BOOTSEL hole**, so with the case closed there are two ways into
+the bootloader:
 
 - **Fn + Esc** — `QK_BOOT` on layer 1. `Fn` is the 1u key right of the right
   Option, between it and the left arrow.
 - **Hold Esc while plugging in** — Bootmagic, works even if the keymap is broken.
+  It also **clears the saved VIA settings**, so export them from VIA first
+  (**Save + Load** in the Configure tab).
 
 Either one mounts the Pico as `RPI-RP2`; copy the `.uf2` onto it.
 
-Before the case is closed you can also press the physical BOOTSEL button through
-the plate cutout. Once it is closed, you cannot — so if you flash a keymap that
-removes both escape hatches above, getting back in means taking the case apart.
+The Pico is on the back of the PCB, so you can also press its physical BOOTSEL
+button from the back once the bottom case is off. It is not reachable through the
+plate. If you flash a keymap that removes both escape hatches above, getting back
+in means taking the bottom case off.
 
 ## VIA
 
@@ -131,6 +147,8 @@ rotation of its own.
 
 ## Not yet verified
 
-`qmk lint --strict` passes and both keymaps compile, but none of this has run on
-hardware. The pin mapping is first tested against a real board once the Pico is
-soldered: check continuity and flash test firmware before the switches go in.
+The firmware has run on a rev 0.3 board, with that revision's row order. The rev
+0.4 pin map has **not** run on hardware: `qmk lint --strict` passes, both keymaps
+compile and the pins match the schematic, and that is all. Once the Pico is
+soldered, check continuity and test all 88 positions before the switches go in
+(see `TEST.md` in the project root).
