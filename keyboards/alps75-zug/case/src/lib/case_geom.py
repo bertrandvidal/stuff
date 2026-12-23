@@ -23,7 +23,10 @@ Against print warping: arched ribs under the back plateau, tied together at thei
 ends by a wall behind the F-row (one rounded sound opening per bay), and a rounded inside corner
 all round where the panel meets the walls in the top frame; in the bottom case, a rounded inside
 corner all round where the floor meets the walls and a criss-cross of 2 mm floor ribs (the floor
-sits 2 mm lower to keep 3 mm of air between them and the PCB).
+sits 2 mm lower to keep 4 mm of air between them and the PCB).
+
+The Pico is soldered to the back of the PCB, USB towards the left wall. The floor has no ribs under it,
+and the USB opening is in the bottom case only, below the seam.
 """
 from __future__ import annotations
 
@@ -47,16 +50,39 @@ PLATE_TOP_Z = PLATE_BOTTOM_Z + refs.PLATE_THICKNESS       # 4.5
 SEAM_BELOW_PLATE = 1.8    # top frame wall runs this far past the plate's underside, so no seam gap shows the plate
 SPLIT_Z = PLATE_BOTTOM_Z - SEAM_BELOW_PLATE               # 1.5, seam between top frame and bottom case
 
-# PCB underside to floor. The tallest things under the PCB are the Alps switch pins (~1.7-2 mm
-# through a 1.6 mm board, plus the solder cone) and the SOD-123F diodes (~1.1 mm): 3.0 mm leaves
-# ~1 mm over untrimmed pins, so they need no trimming. That air is kept above the floor ribs, so
-# the floor sits FLOOR_RIB_H lower and the ribs can run anywhere under the board.
-AIR_BELOW_PCB = 3.0
+# PCB underside to the top of the floor ribs. Away from the Pico, the tallest things under the PCB are the
+# Alps switch pins (~1.7-2 mm through a 1.6 mm board, plus the solder cone) and the SOD-123F diodes
+# (~1.1 mm), so untrimmed pins keep ~2 mm. The Pico's USB receptacle hangs 4.2 mm under the PCB: there
+# are no ribs below it (PICO_POCKET_*), and 4.0 leaves 1.8 mm between it and the floor. With 3.0 that would be
+# 0.8 mm, which the print's, the PCB's and the Pico's tolerances could use up together, and the case
+# would then press on the USB port. The air is kept above the ribs, so the floor sits FLOOR_RIB_H lower.
+AIR_BELOW_PCB = 4.0
 FLOOR_T = 3.0
 FLOOR_RIB_H = 2.0         # criss-cross stiffening ribs on the floor (see "Stiffening ribs" below)
 FLOOR_RIB_T = 2.0
-FLOOR_TOP_Z = PCB_BOTTOM_Z - AIR_BELOW_PCB - FLOOR_RIB_H  # -6.6
-CASE_BOTTOM_Z = FLOOR_TOP_Z - FLOOR_T                     # -9.6
+FLOOR_TOP_Z = PCB_BOTTOM_Z - AIR_BELOW_PCB - FLOOR_RIB_H  # -7.6
+CASE_BOTTOM_Z = FLOOR_TOP_Z - FLOOR_T                     # -10.6
+
+# ---- Raspberry Pi Pico (U1) on the back of the PCB --------------------------------
+# A USB-C clone with the official Pico's 51 x 21 mm footprint, soldered flush to the PCB. The receptacle
+# sits on the Pico's outer face and overhangs its USB end. Its height and overhang were read off photos (+-0.3 mm).
+PICO_L, PICO_W, PICO_T = 51.0, 21.0, 1.0
+PICO_USB_H = 3.2          # receptacle, above the Pico's outer face
+PICO_USB_W = 8.94         # standard USB-C receptacle
+PICO_USB_L = 7.3          # its length, typical; only the reference model uses it
+PICO_USB_OVERHANG = 1.5
+PICO_USB_MOUTH_X = refs.PICO_CENTER[0] - PICO_L / 2 - PICO_USB_OVERHANG   # -13.08
+PICO_BOTTOM_Z = PCB_BOTTOM_Z - PICO_T - PICO_USB_H        # -5.8, the receptacle's outer face
+# The two M2 x 5 screws at the end away from the USB port, heads on the plate side, nylon nuts on the Pico.
+PICO_HOLES = ((37.42, 28.55), (37.42, 17.15))
+PICO_SCREW_CLEAR_D = 2.2  # holes in the PCB
+PICO_SCREW_L = 5.0        # from the PCB top: the tip ends at -5.0
+PICO_SCREW_HEAD_D, PICO_SCREW_HEAD_H = 3.8, 2.0           # at most; the plate is 3.3 mm above the PCB
+PICO_NUT_AF, PICO_NUT_H = 4.0, 1.6
+# No floor ribs within this much of PICO_CENTER (half sizes, X and Y): the Pico plus 3 and 2 mm. On the left the
+# pocket runs on to the wall, so no stubs of rib are left between it and the USB opening.
+PICO_POCKET_X, PICO_POCKET_Y = 28.5, 12.5
+assert PICO_BOTTOM_Z - FLOOR_TOP_Z >= 1.5, "the Pico's USB receptacle is too close to the floor"
 
 # ---- AEK keycaps (measured) -----------------------------------------------------
 # Heights above the plate TOP, read off side photos of the caps on the real plate (2026-11-21;
@@ -154,7 +180,8 @@ SOUND_PORT_R = 2.0              # corner radius of the openings (<= half their h
 # +-45 deg, FLOOR_RIB_PITCH apart (measured square to the ribs), wall to wall, symmetric about the
 # case centre. Diagonal ribs resist twist, which ribs along X or Y barely do: in a voxel FE of the tray,
 # +2 mm of wall height alone gave twist x1.39 / bow x1.57 over the old tray, and this lattice on top
-# x1.49 / x1.64, with the floor's middle x1.20 stiffer.
+# x1.49 / x1.64, with the floor's middle x1.20 stiffer. That FE predates the rib-free pocket under the Pico
+# (PICO_POCKET_*) and the 1 mm deeper tray; it was not redone for them.
 FLOOR_RIB_PITCH = 38.0   # leaves every rib either well into a boss or >= 5.5 mm clear of it (no slivers)
 FLOOR_RIB_ANGLE = 45.0
 # There are no tall ribs on the inside of the bottom case's back wall: a voxel FE (2026-12-16) found
@@ -186,12 +213,16 @@ RIB_ROOT_R = 1.0          # concave fillet where every rib meets the panel, floo
 # are tangent), and the kernel carries a fillet along such a chain. In the case's four corners the
 # screw bosses and their ribs already fill the corner, so a vertical gusset there would add nothing.
 PANEL_INNER_FILLET = 2.5  # top frame: panel underside to wall (front, sides up the ramp, back)
-FLOOR_INNER_FILLET = 2.5  # bottom case: floor top to wall; up the wall to -4.1, 2.5 mm under the PCB (8 mm in from it)
+FLOOR_INNER_FILLET = 2.5  # bottom case: floor top to wall; up the wall to -5.1, 3.5 mm under the PCB (8 mm in from it)
 
 # ---- Openings -----------------------------------------------------------------------
-# Micro-USB plug overmold ~11 x 7 mm centred ~2.3 mm above the PCB top (Pico 1 mm + receptacle).
-USB_CENTER_Z = 2.3
-USB_CUT_W, USB_CUT_H, USB_CUT_R = 13.0, 9.0, 1.5
+# USB-C plug body at most 12 x 7 mm, centred on the receptacle, 4.2 mm below the PCB top. The opening is in the
+# bottom case only: it ends 1.95 mm under the seam. Its lower edge is 0.35 mm below the floor's top surface,
+# and so is the plug's (0.1 mm), so the cut runs on into the floor until past the receptacle's mouth.
+USB_CENTER_Z = PCB_BOTTOM_Z - PICO_T - PICO_USB_H / 2     # -4.2
+USB_CUT_W, USB_CUT_H, USB_CUT_R = 13.0, 7.5, 0.5          # z -7.95 to -0.45; a larger radius would touch a square-cornered plug
+USB_CUT_X1 = refs.PICO_CENTER[0] - 25.0                   # -11.08, 2 mm past the receptacle's mouth
+assert USB_CENTER_Z - USB_CUT_H / 2 - CASE_BOTTOM_Z >= 2.5, "too little of the case left below the USB opening"
 
 # ---- Finishing ------------------------------------------------------------------------
 TOP_EDGE_FILLET = 2.5
@@ -250,10 +281,11 @@ def _ribs(x, y, width, z0, z1):
 
 
 def _usb_cut():
-    """Through-cut in the left wall for the Pico's micro-USB plug (spans the seam)."""
+    """The opening for the Pico's USB plug, from outside the left wall to USB_CUT_X1, through the wall and the
+    top of the floor behind it."""
     profile = bd.Plane.YZ * bd.Pos(refs.PICO_CENTER[1], USB_CENTER_Z) * bd.RectangleRounded(USB_CUT_W, USB_CUT_H, USB_CUT_R)
-    cut = bd.extrude(profile, amount=WALL_T + 4)
-    return bd.Pos(OUTER_X0 - 1, 0, 0) * cut
+    x0 = OUTER_X0 - 1
+    return bd.Pos(x0, 0, 0) * bd.extrude(profile, amount=USB_CUT_X1 - x0)
 
 
 def _face_at(part, z):
@@ -466,8 +498,6 @@ def make_top_frame(tie_bars=None):
         frame += _tie_bars()
     frame -= [_cyl(x, y, INSERT_HOLE_D, PLATE_TOP_Z - 1, PLATE_TOP_Z + INSERT_HOLE_DEPTH) for x, y, _ in refs.PLATE_HOLES]
 
-    frame -= _usb_cut()
-
     frame = _fillet_edges(frame, _top_edges(frame)[0], TOP_EDGE_FILLET)
     # the engraving is cut after the fillets
     frame = _fillet_edges(frame, _top_edges(frame)[1], KEY_OPENING_FILLET)
@@ -541,7 +571,8 @@ def make_bottom_case():
 
 
 def _floor_lattice():
-    """Criss-cross floor ribs with root fillets, clipped to the cavity (and 1 mm into the walls)."""
+    """Criss-cross floor ribs with root fillets, clipped to the cavity (and 1 mm into the walls), with a
+    rib-free pocket under the Pico."""
     t, r, hgt = FLOOR_RIB_T, RIB_ROOT_R, FLOOR_RIB_H
     w = t / 2 + r
     prof = bd.Pos(0, (hgt - 0.5) / 2) * bd.Rectangle(t, hgt + 0.5)                 # the rib, 0.5 into the floor
@@ -554,10 +585,30 @@ def _floor_lattice():
         dx, dy = math.cos(a), math.sin(a)                                           # along the rib
         for k in range(-n, n + 1):
             ox, oy = PCX - dy * k * FLOOR_RIB_PITCH, PCY + dx * k * FLOOR_RIB_PITCH  # offset square to the rib
-            plane = bd.Plane(origin=(ox - dx * half, oy - dy * half, FLOOR_TOP_Z), x_dir=(-dy, dx, 0), z_dir=(dx, dy, 0))
-            ribs.append(bd.extrude(plane * prof, amount=2 * half))
+            gap = _rib_in_pico_pocket(ox, oy, dx, dy, w)                            # ends cut square to the rib
+            spans = [(-half, half)]
+            if gap:                                                                 # drop a scrap left against a wall
+                spans = [s for s, t in (((-half, gap[0]), gap[0]), ((gap[1], half), gap[1]))
+                         if _inner_wall_dist(ox + dx * t, oy + dy * t) < -2 * w]
+            for t0, t1 in spans:
+                plane = bd.Plane(origin=(ox + dx * t0, oy + dy * t0, FLOOR_TOP_Z), x_dir=(-dy, dx, 0), z_dir=(dx, dy, 0))
+                ribs.append(bd.extrude(plane * prof, amount=t1 - t0))
     clip = _slab(INNER_W + 2, INNER_D + 2, INNER_R + 1, FLOOR_TOP_Z - 1, FLOOR_TOP_Z + hgt + 1)
     return (ribs[0] + ribs[1:]) & clip
+
+
+def _rib_in_pico_pocket(ox, oy, dx, dy, w):
+    """(t0, t1): the stretch, along (dx, dy) from (ox, oy), where a rib of half width w runs over the Pico's
+    rib-free pocket; None if it misses it. Clipping the ribs with the pocket's box instead would leave a
+    45 deg knife edge at every rib end."""
+    px, py = refs.PICO_CENTER
+    x0, x1, y0, y1 = INNER_X0 - 2, px + PICO_POCKET_X, py - PICO_POCKET_Y, py + PICO_POCKET_Y
+    # the pocket's corners as (distance along the rib, distance to its side)
+    c = [((x - ox) * dx + (y - oy) * dy, (y - oy) * dx - (x - ox) * dy) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    ts = [t for t, u in c if abs(u) <= w]
+    for (ta, ua), (tb, ub) in zip(c, c[1:] + c[:1]):
+        ts += [ta + (tb - ta) * (side - ua) / (ub - ua) for side in (-w, w) if (ua - side) * (ub - side) < 0]
+    return (min(ts), max(ts)) if ts else None
 
 
 # ---- Insert practice coupon ------------------------------------------------------------
@@ -615,12 +666,18 @@ def make_plate():
 def make_pcb():
     board = bd.extrude(bd.Polygon(*refs.PCB_OUTLINE, align=None), amount=refs.PCB_THICKNESS, dir=(0, 0, 1))
     board = bd.Pos(0, 0, PCB_BOTTOM_Z) * board
+    board -= [_cyl(x, y, PICO_SCREW_CLEAR_D, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1) for x, y in PICO_HOLES]
     board.label = "pcb"
     px, py = refs.PICO_CENTER
-    pico = _box(px - 25.5, py - 10.5, px + 25.5, py + 10.5, PCB_TOP_Z, PCB_TOP_Z + 1.0)
-    # micro-USB receptacle: overhangs the Pico's -X edge by ~1.3 mm, top ~3.7 mm above the PCB
-    usb = _box(px - 25.5 - 1.3, py - 3.75, px - 25.5 + 4.1, py + 3.75, PCB_TOP_Z + 1.0, PCB_TOP_Z + 3.7)
-    pico = pico + usb
+    face_z = PCB_BOTTOM_Z - PICO_T                                                  # the Pico's outer face
+    pico = _box(px - PICO_L / 2, py - PICO_W / 2, px + PICO_L / 2, py + PICO_W / 2, face_z, PCB_BOTTOM_Z)
+    pico += _box(PICO_USB_MOUTH_X, py - PICO_USB_W / 2, PICO_USB_MOUTH_X + PICO_USB_L, py + PICO_USB_W / 2,
+                 PICO_BOTTOM_Z, face_z)
+    for x, y in PICO_HOLES:
+        pico += _cyl(x, y, 2.0, PCB_TOP_Z - PICO_SCREW_L, PCB_TOP_Z)
+        pico += _cyl(x, y, PICO_SCREW_HEAD_D, PCB_TOP_Z, PCB_TOP_Z + PICO_SCREW_HEAD_H)
+        nut = bd.extrude(bd.RegularPolygon(PICO_NUT_AF / 2, 6, major_radius=False), amount=PICO_NUT_H)
+        pico += bd.Pos(x, y, face_z - PICO_NUT_H) * nut
     pico.label = "pico"
     return bd.Compound(children=[board, pico], label="pcb_assembly")
 
