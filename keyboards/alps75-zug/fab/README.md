@@ -114,11 +114,8 @@ gerber's pad attributes (every cathode on pin 1).
 ## Files not in the zip (review only)
 
 - `drc.json` — DRC result, with the zones refilled first: 0 errors, 0 unconnected,
-  4 warnings. All four are the same cosmetic thing: the U1 (Pico) silkscreen
+  0 schematic-parity issues, 4 warnings. All four are the same cosmetic thing: the U1 (Pico) silkscreen
   outline sits 0.11 mm past the left board edge and gets clipped. Safe to fab.
-  It also has 7 schematic-parity items, all on U1 (6 row nets and the footprint name),
-  because the board was updated before the schematic. Rerun `./export.sh` once the
-  schematic has the v0.4 pin map: there must be none left before ordering.
 - `drill-report.txt` — hole count per tool size.
 - `*-drl_map.gbr` — human-readable drill maps. Deliberately kept out of the zip;
   some fab uploaders try to read them as an extra copper layer.
