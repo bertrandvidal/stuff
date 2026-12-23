@@ -6,8 +6,8 @@ and starts over. Needs KiCad's own Python, for the pcbnew module:
 
   /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 ground_pour.py
 
-The Pico's GND pads are all on F.Cu, and the F.Cu pour reaches them directly.
-Nothing on B.Cu is GND, so the B.Cu pour is grounded only through vias. Without
+The Pico's GND pads are all on B.Cu, and the B.Cu pour reaches them directly.
+Nothing on F.Cu is GND, so the F.Cu pour is grounded only through vias. Without
 them it would be a floating plane that KiCad keeps anyway (island removal leaves
 a pour alone when no part of it connects) and only flags as isolated copper in
 DRC. The script drops a via roughly once per key unit where both pours have
@@ -31,7 +31,7 @@ VIA_SIZE, VIA_DRILL = 0.6, 0.3  # same as the Default netclass / the existing vi
 VIA_MARGIN = 0.1  # the via sits this far inside the fill, not just touching its edge
 GRID_PITCH = 19.05  # one stitching via per key unit
 SEARCH_STEP = 0.25
-KEEP_VIAS_OFF = ("U1",)  # the Pico sits flat on F.Cu
+KEEP_VIAS_OFF = ("U1",)  # the Pico sits flat on B.Cu
 KEEP_VIAS_OFF_PREFIX = "D"  # the diodes JLCPCB places on B.Cu
 
 LAYERS = (F_Cu, B_Cu)
