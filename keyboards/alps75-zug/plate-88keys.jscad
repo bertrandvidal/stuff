@@ -152,16 +152,10 @@ const customHole_3 = translate([208.227, -111.263, 0], circle({ radius: 1.9 })) 
 const customHole_4 = translate([96.573, -111.263, 0], circle({ radius: 1.9 }))  // bottom
 const customHole_5 = translate([-15.082, -34.179, 0], circle({ radius: 1.9 }))  // left
 
-// --- Raspberry Pi Pico (U1, SMD on PCB top, under the plate) ---
-// Plate underside is 3.3 mm above the PCB (Alps: 4.5 mm PCB-to-plate-top, 1.2 mm plate).
-// Only the micro-USB receptacle (~3.7 mm) and BOOTSEL button (~3.5 mm) are taller than
-// that; the rest of the Pico is <= ~2.6 mm and stays under solid plate.
-// USB notch: the plate edge is 7.5 mm left of the PCB, so the micro-USB plug overmold
-// (~11 x 7 mm, reaching ~6 mm above the PCB) passes through the plate plane. 13 mm tall,
-// from past the plate edge to the receptacle's inner end + 1.8 mm (PCB x 49.37).
-const picoUsbNotch = translate([-13.271, 22.85, 0], roundedRectangle({ size: [15.62, 13], roundRadius: 1 }))
-// BOOTSEL access: button body 4.25 x 3.2 mm centred at (0.419, 19.35), opening 8 x 7 mm.
-const picoBootsel = translate([0.419, 19.35, 0], roundedRectangle({ size: [8, 7], roundRadius: 1 }))
+// --- Raspberry Pi Pico (U1, SMD on the PCB's back) ---
+// No cutouts: the Pico, its USB receptacle and the plug all sit below the PCB's top surface.
+// Only the heads of its 2 M2 screws, at most 2.0 mm tall, sit under the plate, whose underside is
+// 3.3 mm above the PCB (Alps: 4.5 mm PCB-to-plate-top, 1.2 mm plate).
 
 // --- Assembly ---
 const allCutouts = union(
@@ -268,9 +262,7 @@ const allCutouts = union(
   customHole_2,
   customHole_3,
   customHole_4,
-  customHole_5,
-  picoUsbNotch,
-  picoBootsel
+  customHole_5
 )
 const plate2d = subtract(outline, allCutouts)
 const plate3d = extrudeLinear({ height: THICKNESS }, plate2d)

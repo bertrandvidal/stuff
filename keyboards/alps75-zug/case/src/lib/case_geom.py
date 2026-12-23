@@ -251,8 +251,7 @@ def _ribs(x, y, width, z0, z1):
 
 def _usb_cut():
     """Through-cut in the left wall for the Pico's micro-USB plug (spans the seam)."""
-    nx, ny = refs.PICO_USB_NOTCH[0], refs.PICO_USB_NOTCH[1]
-    profile = bd.Plane.YZ * bd.Pos(ny, USB_CENTER_Z) * bd.RectangleRounded(USB_CUT_W, USB_CUT_H, USB_CUT_R)
+    profile = bd.Plane.YZ * bd.Pos(refs.PICO_CENTER[1], USB_CENTER_Z) * bd.RectangleRounded(USB_CUT_W, USB_CUT_H, USB_CUT_R)
     cut = bd.extrude(profile, amount=WALL_T + 4)
     return bd.Pos(OUTER_X0 - 1, 0, 0) * cut
 
@@ -608,8 +607,6 @@ def make_plate():
     tw, td = refs.STAB_CUTOUT
     cuts += [_slab(tw, td, 0.5, PLATE_BOTTOM_Z - 1, PLATE_TOP_Z + 1, cx=x, cy=y) for x, y in refs.STABS]
     cuts += [_cyl(x, y, 2 * r, PLATE_BOTTOM_Z - 1, PLATE_TOP_Z + 1) for x, y, r in refs.PLATE_HOLES]
-    for cx, cy, w, d, r in (refs.PICO_USB_NOTCH, refs.PICO_BOOTSEL):
-        cuts.append(_slab(w, d, r, PLATE_BOTTOM_Z - 1, PLATE_TOP_Z + 1, cx=cx, cy=cy))
     plate -= cuts
     plate.label = "plate"
     return plate

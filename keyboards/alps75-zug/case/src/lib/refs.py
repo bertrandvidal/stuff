@@ -126,9 +126,6 @@ PLATE_HOLES = (
     (96.573, -111.263, 1.9),
     (-15.082, -34.179, 1.9),
 )
-# (centre_x, centre_y, width, depth, corner_radius)
-PICO_USB_NOTCH = (-13.271, 22.85, 15.62, 13.0, 1.0)
-PICO_BOOTSEL = (0.419, 19.35, 8.0, 7.0, 1.0)
 
 PCB_THICKNESS = 1.6
 # Board outline (Edge.Cuts), counter-clockwise or clockwise, closed implicitly
@@ -164,4 +161,4 @@ PCB_OUTLINE = (
     (-11.5054, -107.1452),
     (-11.5816, -106.7625),
 )
-PICO_CENTER = (13.9184, 22.85)  # U1 footprint origin, Pico long axis along X, USB end at -X
+PICO_CENTER = (13.9184, 22.85)  # U1 footprint origin, on the back of the PCB, Pico long axis along X, USB end at -X
