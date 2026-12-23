@@ -2,13 +2,13 @@
 
 Test-fit pieces cut from the real case in `../case/`. The full shells (~351 x 170 mm) don't fit a
 home printer; the left end does, and it holds most of what can go wrong: the Pico and its USB
-cutout, the left wall and its 3 screw points, and the left end of the ramp and back plateau (the
+opening (in the bottom piece), the left wall and its 3 screw points, and the left end of the ramp and back plateau (the
 top's fit against the real F-row and number-row keycaps).
 
 | Model | Output | What it is |
 | --- | --- | --- |
 | `case_top_left.py` | `STEP/case_top_left.step` | Top frame, x <= 64.66 (87.7 x 170.2 x 17.5 mm: 11.0 mm at the front, 17.5 mm at the back plateau) |
-| `case_bottom_left.py` | `STEP/case_bottom_left.step` | Bottom case, x <= 64.66 (87.7 x 170.2 x 12.9 mm) |
+| `case_bottom_left.py` | `STEP/case_bottom_left.step` | Bottom case, x <= 64.66 (87.7 x 170.2 x 13.9 mm) |
 | `export_stl.py` | `STL/case_top_left.stl`, `STL/case_bottom_left.stl` | **Print files** for both (watertight, same exporter as the case's) |
 
 Nothing is copied from the case: `proto/left_quarter.py` calls `make_top_frame()` and
@@ -47,5 +47,5 @@ the earlier left-third piece (cut at x = 104.07) kept.
 
 FDM prints holes a little undersize and outer walls a little oversize. The final case is an FDM print
 too, but in PA12-CF on JLC3DP's printers, which shrinks differently from PLA or PETG at home. Use this piece to check positions and clearances (screw holes
-against the plate, the USB plug against its cutout, the Pico under the solid bezel, the plate edge
+against the plate, the USB plug in its opening, the Pico's USB receptacle above the floor, the plate edge
 against the walls, the switch pins above the floor), not fine tolerances.
