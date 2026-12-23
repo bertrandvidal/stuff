@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Raspberry Pi Pico (non-W) surface-mount footprint with debug pads for hand soldering, plus two 2.2 mm holes for M2 screws at the end away from the USB port, supports Raspberry Pi Pico 2 (non-W), https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf")
+	(descr "Raspberry Pi Pico (non-W) surface-mount footprint with debug pads for hand soldering, plus two 2.2 mm holes for M2 screws at the end away from the USB port, without solder paste, supports Raspberry Pi Pico 2 (non-W), https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf")
 	(tags "module usb pcb swd")
 	(property "Reference" "REF**"
 		(at 11.7475 24.765 0)
@@ -1085,201 +1085,12 @@
 			)
 		)
 	)
-	(pad "" smd rect
-		(at -8.89 -24.13)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "47a5f667-af26-481b-bc9c-1563b157a18b")
-	)
-	(pad "" smd rect
-		(at -8.89 -21.59)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "73810b85-0742-4183-bbd6-28f4cdaa4c44")
-	)
-	(pad "" smd rect
-		(at -8.89 -19.05)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "f86b34d1-9718-486d-acf0-91de771fffa0")
-	)
-	(pad "" smd rect
-		(at -8.89 -16.51)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "26998db8-9671-4328-a98b-ba7c3c2d0873")
-	)
-	(pad "" smd rect
-		(at -8.89 -13.97)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "3c7e9932-9d98-453a-9734-e1aa10995304")
-	)
-	(pad "" smd rect
-		(at -8.89 -11.43)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "b73a9f3a-aa45-49c7-bf94-4feb07141e0a")
-	)
-	(pad "" smd rect
-		(at -8.89 -8.89)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "d29ffc87-201d-47f3-9213-48ca42da3518")
-	)
-	(pad "" smd rect
-		(at -8.89 -6.35)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "0d0eb26a-6cd3-4aa7-bedd-43a7770c7edd")
-	)
-	(pad "" smd rect
-		(at -8.89 -3.81)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "26f0a044-aa82-442c-b855-e8d420465539")
-	)
-	(pad "" smd rect
-		(at -8.89 -1.27)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "01d25f17-3859-4ba6-ac48-9b0280b4fa08")
-	)
-	(pad "" smd rect
-		(at -8.89 1.27)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "521c36f3-d0a9-42c7-8f6d-407bffa94cea")
-	)
-	(pad "" smd rect
-		(at -8.89 3.81)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "e58ddf3a-63b5-449a-9cec-c13fda8dab3b")
-	)
-	(pad "" smd rect
-		(at -8.89 6.35)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "a6e4713c-6b89-4768-8599-3ccd2f13b892")
-	)
-	(pad "" smd rect
-		(at -8.89 8.89)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "bda181b5-9624-4929-bb0c-3ef49e8df73d")
-	)
-	(pad "" smd rect
-		(at -8.89 11.43)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "e3a43f6b-c20a-4702-b243-8d4e8a0d407f")
-	)
-	(pad "" smd rect
-		(at -8.89 13.97)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "a285ff59-08a1-4a7f-8d13-ac12efb219a7")
-	)
-	(pad "" smd rect
-		(at -8.89 16.51)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "9f085d07-58ea-4e47-ad44-7aa4d11636e4")
-	)
-	(pad "" smd rect
-		(at -8.89 19.05)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "473012d4-d14f-41d5-b84c-04f63aa712da")
-	)
-	(pad "" smd rect
-		(at -8.89 21.59)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "7537f30f-ef9f-4a24-8ca3-9ba2650eaed7")
-	)
-	(pad "" smd rect
-		(at -8.89 24.13)
-		(size 3.8 2.2)
-		(drill
-			(offset -0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "e0dc1f2d-27e3-4c11-940f-5b7b38fa37e3")
-	)
 	(pad "" np_thru_hole circle
 		(at -2.725 -24)
 		(size 2.2 2.2)
 		(drill 2.2)
 		(layers "*.Mask")
 		(uuid "73f5cd5c-a4a1-4764-9ff5-d688b0fb93fd")
-	)
-	(pad "" smd rect
-		(at -2.54 23.9)
-		(size 2.2 3.8)
-		(drill
-			(offset 0 0.8)
-		)
-		(layers "F.Paste")
-		(uuid "8266c0a8-d83b-4f7e-bf41-0b1961612f17")
 	)
 	(pad "" np_thru_hole circle
 		(at -2.425 -20.97)
@@ -1288,30 +1099,12 @@
 		(layers "*.Mask")
 		(uuid "7aae3048-fc2c-4aa6-ad71-6bf87bf5da18")
 	)
-	(pad "" smd rect
-		(at 0 23.9)
-		(size 2.2 3.8)
-		(drill
-			(offset 0 0.8)
-		)
-		(layers "F.Paste")
-		(uuid "417681b2-590d-44f4-a35f-5c479ab24046")
-	)
 	(pad "" np_thru_hole circle
 		(at 2.425 -20.97)
 		(size 1.85 1.85)
 		(drill 1.85)
 		(layers "*.Mask")
 		(uuid "cb2f7878-9a62-477a-89d9-0a008ddf3326")
-	)
-	(pad "" smd rect
-		(at 2.54 23.9)
-		(size 2.2 3.8)
-		(drill
-			(offset 0 0.8)
-		)
-		(layers "F.Paste")
-		(uuid "e8052b80-af63-45c5-9494-2c48b90996a8")
 	)
 	(pad "" np_thru_hole circle
 		(at 2.725 -24)
@@ -1333,186 +1126,6 @@
 		(drill 2.2)
 		(layers "*.Mask")
 		(uuid "b8739d05-cbf9-406c-897f-a6e8d3808281")
-	)
-	(pad "" smd rect
-		(at 8.89 -24.13)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "a79b9f8a-220e-4427-9e78-3b645891df23")
-	)
-	(pad "" smd rect
-		(at 8.89 -21.59)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "1ff293c5-9b00-46b2-ab19-478fee5a0d08")
-	)
-	(pad "" smd rect
-		(at 8.89 -19.05)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "33a5f72b-4667-4ce5-b6ba-a657855166fd")
-	)
-	(pad "" smd rect
-		(at 8.89 -16.51)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "7cf2ab0c-13ee-400c-8bf9-b1ba53beb54f")
-	)
-	(pad "" smd rect
-		(at 8.89 -13.97)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "d3b11da5-0721-44c9-a0b9-fa5244512db8")
-	)
-	(pad "" smd rect
-		(at 8.89 -11.43)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "5fa4dad5-b8f1-4e9a-9558-185c632be46d")
-	)
-	(pad "" smd rect
-		(at 8.89 -8.89)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "2a705c96-ca10-4a35-ac8d-090fd2620720")
-	)
-	(pad "" smd rect
-		(at 8.89 -6.35)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "7a487935-0eed-40e5-92be-8d086eed18ca")
-	)
-	(pad "" smd rect
-		(at 8.89 -3.81)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "437f1c81-c259-4e8b-9fb0-6d5138ea60eb")
-	)
-	(pad "" smd rect
-		(at 8.89 -1.27)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "d10cdf36-e7ae-461f-a83c-d12540245966")
-	)
-	(pad "" smd rect
-		(at 8.89 1.27)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "24e2f2f9-a85d-4d2b-843b-30218ac6af7d")
-	)
-	(pad "" smd rect
-		(at 8.89 3.81)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "0e627307-1bec-4be0-9f0c-d289e524d47f")
-	)
-	(pad "" smd rect
-		(at 8.89 6.35)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "6625a78d-302c-4d79-a520-c9ebc9ddd9e6")
-	)
-	(pad "" smd rect
-		(at 8.89 8.89)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "255a48c0-479c-43b8-a737-03338bbf848d")
-	)
-	(pad "" smd rect
-		(at 8.89 11.43)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "6af58a73-6e85-49de-b03f-fdf3dfc0cfff")
-	)
-	(pad "" smd rect
-		(at 8.89 13.97)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "43283516-302a-482c-b19d-f8d2b064cef1")
-	)
-	(pad "" smd rect
-		(at 8.89 16.51)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "181e7bdc-371c-4358-ac94-4c8dccca234d")
-	)
-	(pad "" smd rect
-		(at 8.89 19.05)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "83d24452-5a67-4e4a-8ad2-8deedd918f83")
-	)
-	(pad "" smd rect
-		(at 8.89 21.59)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "ffa9f537-003d-443a-9fa4-846ea608320b")
-	)
-	(pad "" smd rect
-		(at 8.89 24.13)
-		(size 3.8 2.2)
-		(drill
-			(offset 0.8 0)
-		)
-		(layers "F.Paste")
-		(uuid "ed1e2824-c695-453d-81dd-387cdb2a4fd8")
 	)
 	(pad "1" smd custom
 		(at -9.69 -24.13)
@@ -2549,57 +2162,36 @@
 	)
 	(group ""
 		(uuid "90019883-0d41-4c06-8535-3de2279e05f0")
-		(members "01d25f17-3859-4ba6-ac48-9b0280b4fa08" "05d06335-e252-42cf-9ec2-24efc43e4aee"
-			"0914ce15-b549-4653-939c-5daf81430baa" "09b2954d-f289-4190-a6ad-a0b780b8f3bc"
-			"0c3b8901-7461-43a9-b878-e7802f6e356d" "0d0eb26a-6cd3-4aa7-bedd-43a7770c7edd"
-			"0e627307-1bec-4be0-9f0c-d289e524d47f" "1080b219-8274-48fa-ad1a-a66f6d4554bc"
-			"1138b229-6a85-4af6-af1e-e412419ffe73" "181e7bdc-371c-4358-ac94-4c8dccca234d"
+		(members "05d06335-e252-42cf-9ec2-24efc43e4aee" "0914ce15-b549-4653-939c-5daf81430baa"
+			"09b2954d-f289-4190-a6ad-a0b780b8f3bc" "0c3b8901-7461-43a9-b878-e7802f6e356d"
+			"1080b219-8274-48fa-ad1a-a66f6d4554bc" "1138b229-6a85-4af6-af1e-e412419ffe73"
 			"190bd6b6-023d-4f00-a07e-488df8e7f924" "19952c23-c56e-4d91-9c38-edb8ef057af8"
-			"1ef6a45d-ff57-41eb-98d2-89f0697e3587" "1ff293c5-9b00-46b2-ab19-478fee5a0d08"
-			"241a48d4-eebd-4e94-a9d1-128a89350a65" "24e2f2f9-a85d-4d2b-843b-30218ac6af7d"
-			"255a48c0-479c-43b8-a737-03338bbf848d" "25d5003d-a46e-4d83-8adb-f4bc57f2b5d2"
-			"2653edb7-98c9-4b5e-a1c6-91ac4069d74c" "26998db8-9671-4328-a98b-ba7c3c2d0873"
-			"26f0a044-aa82-442c-b855-e8d420465539" "2713e42a-2c6b-4b83-b1de-5fab51072959"
-			"2a705c96-ca10-4a35-ac8d-090fd2620720" "2dcad5e1-6c9a-4c5e-8507-64dc19088e7b"
-			"33a5f72b-4667-4ce5-b6ba-a657855166fd" "3abf1d8a-bf33-4bbd-a9d4-8502739b94bc"
-			"3c7e9932-9d98-453a-9734-e1aa10995304" "3c8b11b2-a413-4ebb-8a36-29c8050ad761"
-			"422fcc97-58a8-4a31-b549-010be58a4169" "43283516-302a-482c-b19d-f8d2b064cef1"
-			"437f1c81-c259-4e8b-9fb0-6d5138ea60eb" "458892d0-2e4b-473c-9df7-82cfa4e3fd2a"
-			"473012d4-d14f-41d5-b84c-04f63aa712da" "47a5f667-af26-481b-bc9c-1563b157a18b"
+			"1ef6a45d-ff57-41eb-98d2-89f0697e3587" "241a48d4-eebd-4e94-a9d1-128a89350a65"
+			"25d5003d-a46e-4d83-8adb-f4bc57f2b5d2" "2653edb7-98c9-4b5e-a1c6-91ac4069d74c"
+			"2713e42a-2c6b-4b83-b1de-5fab51072959" "2dcad5e1-6c9a-4c5e-8507-64dc19088e7b"
+			"3abf1d8a-bf33-4bbd-a9d4-8502739b94bc" "3c8b11b2-a413-4ebb-8a36-29c8050ad761"
+			"422fcc97-58a8-4a31-b549-010be58a4169" "458892d0-2e4b-473c-9df7-82cfa4e3fd2a"
 			"49794c58-c38c-4e18-b580-27dc18af7362" "51c269f9-b811-45cc-87ac-94b79009cc0d"
-			"521c36f3-d0a9-42c7-8f6d-407bffa94cea" "5e4fefd5-083c-4d41-8aab-f35268d31959"
-			"5fa4dad5-b8f1-4e9a-9558-185c632be46d" "64bdf744-13eb-47eb-8f18-19941ce7ae88"
-			"6625a78d-302c-4d79-a520-c9ebc9ddd9e6" "67894e6c-9b24-4e7b-892a-5240300d2271"
-			"6af58a73-6e85-49de-b03f-fdf3dfc0cfff" "73810b85-0742-4183-bbd6-28f4cdaa4c44"
-			"745db068-ad89-4062-a921-bbcc1fd7c25b" "7537f30f-ef9f-4a24-8ca3-9ba2650eaed7"
-			"78e08188-50b2-4c47-b5a3-6d5a0fee941a" "7a487935-0eed-40e5-92be-8d086eed18ca"
-			"7cf2ab0c-13ee-400c-8bf9-b1ba53beb54f" "83d24452-5a67-4e4a-8ad2-8deedd918f83"
-			"8ea3a74d-b55c-4891-a815-2810925aacc2" "952aac39-c82b-4daa-86d5-8c62ab225c35"
-			"9bd66e70-5b7d-41ba-882e-87fc1f6960cd" "9f085d07-58ea-4e47-ad44-7aa4d11636e4"
-			"a285ff59-08a1-4a7f-8d13-ac12efb219a7" "a6e4713c-6b89-4768-8599-3ccd2f13b892"
-			"a79b9f8a-220e-4427-9e78-3b645891df23" "b07d30ff-c4f6-4f38-b9d1-ddef7a6c346e"
-			"b55b8303-f91c-4183-8c8b-82ea71b672b6" "b73a9f3a-aa45-49c7-bf94-4feb07141e0a"
+			"5e4fefd5-083c-4d41-8aab-f35268d31959" "64bdf744-13eb-47eb-8f18-19941ce7ae88"
+			"67894e6c-9b24-4e7b-892a-5240300d2271" "745db068-ad89-4062-a921-bbcc1fd7c25b"
+			"78e08188-50b2-4c47-b5a3-6d5a0fee941a" "8ea3a74d-b55c-4891-a815-2810925aacc2"
+			"952aac39-c82b-4daa-86d5-8c62ab225c35" "9bd66e70-5b7d-41ba-882e-87fc1f6960cd"
+			"b07d30ff-c4f6-4f38-b9d1-ddef7a6c346e" "b55b8303-f91c-4183-8c8b-82ea71b672b6"
 			"b752797d-ddb3-496f-84b9-ba19ba0116ae" "b99c8517-8bfd-41cd-9059-a609ad7c5722"
-			"bda181b5-9624-4929-bb0c-3ef49e8df73d" "c259d2d6-5829-4946-ab1f-d0019f018d89"
-			"c83f4489-f3c7-4b1a-978b-b34bdb8b2837" "cc167033-ae38-4f37-a305-716bdcb7a424"
-			"ce1ae14c-f2ee-40b1-a41a-1cf8d38e6c80" "ceb230a1-0c32-4ad4-8c58-ff355ec44a9b"
-			"d10cdf36-e7ae-461f-a83c-d12540245966" "d29ffc87-201d-47f3-9213-48ca42da3518"
-			"d3b11da5-0721-44c9-a0b9-fa5244512db8" "debbea19-5b33-4b95-83df-dd088c932119"
-			"e0dc1f2d-27e3-4c11-940f-5b7b38fa37e3" "e20efe02-2ddd-49ec-a2ac-3d7ceb8e5f49"
-			"e3a43f6b-c20a-4702-b243-8d4e8a0d407f" "e58ddf3a-63b5-449a-9cec-c13fda8dab3b"
-			"eabdc1cc-f73f-43d5-82bb-db51351a5b1a" "ed1e2824-c695-453d-81dd-387cdb2a4fd8"
-			"f86b34d1-9718-486d-acf0-91de771fffa0" "fae8e153-ae06-4aec-9032-bae1420c3bdd"
-			"fcb5e0fe-1734-4cf9-b6fd-636a2e9c1997" "ffa9f537-003d-443a-9fa4-846ea608320b"
+			"c259d2d6-5829-4946-ab1f-d0019f018d89" "c83f4489-f3c7-4b1a-978b-b34bdb8b2837"
+			"cc167033-ae38-4f37-a305-716bdcb7a424" "ce1ae14c-f2ee-40b1-a41a-1cf8d38e6c80"
+			"ceb230a1-0c32-4ad4-8c58-ff355ec44a9b" "debbea19-5b33-4b95-83df-dd088c932119"
+			"e20efe02-2ddd-49ec-a2ac-3d7ceb8e5f49" "eabdc1cc-f73f-43d5-82bb-db51351a5b1a"
+			"fae8e153-ae06-4aec-9032-bae1420c3bdd" "fcb5e0fe-1734-4cf9-b6fd-636a2e9c1997"
 		)
 	)
 	(group ""
 		(uuid "3b19b318-8f64-4a7a-aff7-cb91cba5168c")
 		(members "1f94006e-6d44-4553-a354-7f798f131e5a" "254cd303-7f67-439d-9caa-5003d059c5e0"
-			"2f96e4eb-a535-4413-96cc-3a7ef5c3bed9" "417681b2-590d-44f4-a35f-5c479ab24046"
-			"646b97a5-22f6-4c5b-93f1-dcb64a97dd29" "6f622735-39b8-4256-95c5-75e15e26350b"
-			"8266c0a8-d83b-4f7e-bf41-0b1961612f17" "86502d97-0404-407f-85b3-5ec0cddd4a79"
+			"2f96e4eb-a535-4413-96cc-3a7ef5c3bed9" "646b97a5-22f6-4c5b-93f1-dcb64a97dd29"
+			"6f622735-39b8-4256-95c5-75e15e26350b" "86502d97-0404-407f-85b3-5ec0cddd4a79"
 			"a405794b-23fb-485a-87b9-f057e4a4d993" "db80040e-5367-495d-ade8-9115487a4a38"
-			"e8052b80-af63-45c5-9494-2c48b90996a8" "f4f55df4-7318-409e-8167-774ebee92797"
+			"f4f55df4-7318-409e-8167-774ebee92797"
 		)
 	)
 	(group ""
