@@ -147,20 +147,27 @@ Do all of this before ordering the v0.4 PCB or case. You need the spare Pico, ca
   connector, and the clone's legs may be elsewhere.
 - [ ] **Look around the far-end holes on the Pico's parts side** (where the USB port is). A nut is 4 mm across the
   flats and about 4.6 mm across the corners. It must not rest on any part.
-- [ ] **Measure the USB-C plug body** (the plastic part of the cable end): at most 12 mm wide and 7 mm tall.
+  The nut's corners also come within about 0.1 mm of the solder pads of pins 20, 21 and the three debug pads.
+- [ ] **Measure the USB-C plug body** (the plastic part of the cable end): at most 12 mm wide and 7 mm tall. The opening
+  leaves only 0.25 mm above and below a 7 mm body, less than the print tolerance (0.3 mm), so 6.5 mm or less is safer.
+  The body must also be well over 10 mm long: the port is 10 mm in from the outside of the case.
 
 ## Build order
 
 1. **Fit the two screws and nuts first, then solder the Pico.** Push the screws through from the front of the PCB, put
    the Pico on the back, and fit the nuts. Tighten gently, just until the Pico is flat on the PCB. Then solder all 40
-   pins. Keep the iron off the nylon nuts, especially at pins 20 and 21.
+   pins. Keep the iron off the nylon nuts, especially at pins 20 and 21. Pin 23 (GND) needs more heat than the others:
+   it joins the ground copper directly.
 2. **Know that the screw heads can't be reached once the plate is on.** To remove the Pico later, cut the nylon nuts off
    from the back. The screws stay trapped in the PCB. You also have to unsolder all the pins.
 3. **Test the bare board.**
    - Check every pin for continuity, from the Pico's own pin to the PCB pad.
    - Check neighbouring pins for shorts.
    - Flash the v0.4 firmware. **v0.3 firmware does not work on this board** (the rows are in a different order).
-   - Test all 88 switch positions with tweezers.
+   - Test all 88 switch positions with tweezers. This needs a temporary test build: see "Full matrix test" in
+     `TEST.md`. With the normal build VIA's Test Matrix stays blank, even on a good board.
 4. **Plug and unplug the USB cable 20 times**, then test all 88 positions again.
 5. **Only then fit the plate and switches.** Test again before closing the case.
-6. **Leave a short USB cable plugged into the Pico**, so the wear falls on the cable's other end.
+6. **Close the case with no cable plugged in.** The USB opening is closed all round, so a plugged-in cable is in the way.
+7. **Then plug in a short USB cable and leave it in**, so the wear falls on the cable's other end. Unplug it before you
+   take the bottom case off.

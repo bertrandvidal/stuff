@@ -1,17 +1,28 @@
-# alps75-zug v0.3 — ordering from JLC
+# alps75-zug v0.4 — ordering from JLC
 
 Three orders, all under the same JLCPCB account, independent of each other:
 
-| What | Where | Upload | Status (2026-10-03) |
+| What | Where | Upload | Status (2026-12-23) |
 | --- | --- | --- | --- |
-| PCB + 88 diodes assembled | [jlcpcb.com](https://jlcpcb.com) | `fab/alps75-zug-gerbers.zip`, then `fab/alps75-zug-bom-jlc.csv` + `fab/alps75-zug-cpl-jlc.csv` | **Ordered:** 5 PCBs with assembly |
-| Case: top frame + bottom case (+ insert practice coupon) | [jlc3dp.com](https://jlc3dp.com) | `case/STL/case_top.stl`, `case/STL/case_bottom.stl`, `case/STL/insert_coupon.stl` | Not ordered yet (2026-12-19). Process chosen: FDM, PA12-CF |
-| Plate (1.2 mm sheet metal) | [jlccnc.com](https://jlccnc.com) — Sheet Metal | `case/STEP/plate.step` (+ `case/DXF/plate.dxf` as the 2D reference) | **Ordered:** 1 plate |
+| PCB + 88 diodes assembled | [jlcpcb.com](https://jlcpcb.com) | `fab/alps75-zug-gerbers.zip`, then `fab/alps75-zug-bom-jlc.csv` + `fab/alps75-zug-cpl-jlc.csv` | **v0.4 not ordered.** On hold, see below. (v0.3: 5 PCBs with assembly ordered, one built) |
+| Case: top frame + bottom case (+ insert practice coupon) | [jlc3dp.com](https://jlc3dp.com) | `case/STL/case_top.stl`, `case/STL/case_bottom.stl`, `case/STL/insert_coupon.stl` | **v0.4 not ordered.** On hold, see below. (v0.3: not ordered as of 2026-12-19.) Process chosen: FDM, PA12-CF |
+| Plate (1.2 mm sheet metal) | [jlccnc.com](https://jlccnc.com) — Sheet Metal | `case/STEP/plate.step` (+ `case/DXF/plate.dxf` as the 2D reference) | **Don't reorder.** The v0.3 plate was ordered and fits v0.4. This file is for future builds only |
 
-The PCB and plate orders fix the v0.3 board and plate files. Only the case can still change before it's
-ordered (see the risks below).
+**On hold:** don't order the PCB or the case until the "Before ordering" checklist in `HARDWARE.md` is done. It checks the
+real Pico and USB cable against the design.
 
-v0.3 changes the case (3 mm of air under the PCB instead of 10, a 1.0 mm deep "zug" engraving
+**Board and case go together.** The v0.4 case fits only a v0.4 board: the USB opening moved to the bottom case. The case for
+a v0.3 board is in the files at commit `32ca31b`.
+
+v0.4 moves the Pico to the back of the PCB, held at its far end by two M2 screws, so that its solder joints can be reached
+with the plate on (see `HARDWARE.md`):
+
+- **PCB:** new routing for the Pico, row pins in reverse order (it needs the v0.4 firmware), two Ø2.2 screw holes, and every
+  key labelled on the front. The outline, switches and diodes haven't moved.
+- **Case:** USB opening in the bottom case only, no floor ribs under the Pico, and 1 mm more depth (4 mm of air under the PCB).
+- **Plate:** no USB notch and no BOOTSEL opening. The v0.3 plate has both, which does no harm.
+
+v0.3 changed the case (3 mm of air under the PCB instead of 10, a 1.0 mm deep "zug" engraving
 instead of 0.6 mm, the seam between the shells moved 1.8 mm below the plate so the plate sits hidden
 in a pocket of the top frame, and a top frame 1 mm taller that ramps up beside the number and F-rows to a
 back plateau under the F-row keycap skirts, and stiffening ribs, a wall behind the F-row and rounded inside corners against print warping in both shells,
@@ -19,17 +30,17 @@ with the bottom case 2 mm deeper to fit its floor ribs, and sacrificial tie bars
 and, on the PCB, only the F.Silk legend, which now reads "alps75-zug - v0.3 - 2026".
 The PCB's copper, outline and drills, and the rest of the plate, are unchanged from v0.2.
 
-## Before uploading — checked 2026-09-30
+## Before uploading — checked 2026-12-23
 
-- **PCB (re-exported 2026-09-27 for the v0.3 legend):** `fab/export.sh` rerun on a copy of the board
+- **PCB (exported 2026-12-23 for v0.4):** `fab/export.sh` rerun on the finished board
   reproduces every committed gerber and drill file (only the creation-date lines differ), and the BOM
-  and CPL byte for byte. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
+  and CPL byte for byte. Both are the same as v0.3's. 317 plated and 6 unplated holes. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
   silkscreen warnings (see `fab/README.md`).
   If the board changes, rerun `fab/export.sh` first.
-- **Case (re-checked 2026-12-20, after widening the gap around the plate and the bottom case's screw holes):** all three STLs are one watertight solid each (0 non-manifold edges):
-  top 350.96 × 170.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 350.96 × 170.17 × 12.90 mm
-  (to the boss tops; its rim is 11.10 mm tall), insert coupon 30.00 × 30.00 × 15.00 mm. Volumes: top 147.1 cm³
-  with the tie bars (109.7 cm³ once they are cut out), bottom 220.4 cm³, coupon 8.8 cm³. The "zug" engraving is 1.0 mm
+- **Case (re-checked 2026-12-23, after fitting it to the back-mounted Pico):** all three STLs are one watertight solid each (0 non-manifold edges):
+  top 350.96 × 170.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 350.96 × 170.17 × 13.90 mm
+  (to the boss tops; its rim is 12.10 mm tall), insert coupon 30.00 × 30.00 × 15.00 mm. Volumes: top 147.3 cm³
+  with the tie bars (110.0 cm³ once they are cut out), bottom 223.4 cm³, coupon 8.8 cm³. The "zug" engraving is 1.0 mm
   deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
   No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
   thickness scan of each STL and horizontal sections every 1–2 mm found none (2026-12-07; rerun on 2026-12-08 around
@@ -40,13 +51,15 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   The scan wasn't rerun for the 2026-12-16 changes: the inside-corner fillets only add material in corners,
   and the new wall is 2 mm thick everywhere, with 2 mm or more of wall around its sound openings. Nor for the tie bars and
   the coupon: the lattice is 2 mm thick and its tabs 1.2 mm, and the coupon's thinnest walls are the 2 mm around its insert holes.
+  Rerun on 2026-12-23 for v0.4: still nothing under 0.8 mm. The thinnest spot in the top frame came out at 1.13 mm, at the
+  engraving, which hasn't changed. Around the USB opening the case keeps 2.65 mm below it and 1.95 mm above it, up to the seam.
   For FDM, JLC3DP recommends walls of 1.6 mm and takes 1.2 mm at least. The thinnest upright walls are the 1.2 mm tie
   tabs, which get cut off, and the upper boss walls of the bottom case (1.2 mm since the 2026-12-20 change to Ø3.6 screw holes, 1.3 mm before). The 1.0 mm counterbore ceilings lie flat.
   After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/export_stl.py` (see `case/src/README.md`).
 - **Plate:** `plate.step` is one solid, 342.963 × 162.168 × 1.200 mm, and `plate.dxf` has the same
-  111 cutouts: 88 switches, 12 stabiliser slots, 10 Ø3.8 M3 holes and the BOOTSEL opening. Narrowest
-  cutout: the 2.67 mm stabiliser slots (JLCCNC minimum: 1 mm); narrowest web: 1.88 mm, between the USB
-  notch and the BOOTSEL cutout (the M3 holes keep 2.1 mm to the plate edge).
+  110 cutouts: 88 switches, 12 stabiliser slots and 10 Ø3.8 M3 holes. Narrowest
+  cutout: the 2.67 mm stabiliser slots (JLCCNC minimum: 1 mm); narrowest web: 2.10 mm, between the M3 holes
+  and the plate edge.
 
 ## 1. PCB + assembly — jlcpcb.com
 
@@ -94,7 +107,7 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
    > holes free of support. case_bottom: print floor down.
 4. **Check before paying:**
    - **Bottom case height.** JLC3DP's PA12-CF page asks for parts of at least 30 × 30 × 15 mm, its design guideline
-     for 30 × 30 × 10 mm. The bottom case is 12.9 mm tall, under the stricter figure: ask JLC3DP to confirm they take it.
+     for 30 × 30 × 10 mm. The bottom case is 13.9 mm tall, under the stricter figure: ask JLC3DP to confirm they take it.
    - **Surcharges.** Parts with a longest side of 250 mm or more cost from $8 extra each, so both shells do. "Numerous
      thin supports" and hollow structures cost from $8 more, which the tie bars in the top frame might trigger.
 5. **Threaded-insert service: don't select it.** It needs ≥ 3 mm of wall around each insert and a flat
@@ -102,6 +115,8 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
    yourself with a soldering iron (Ø4.0 × 5 mm holes, for the McMaster-Carr 94459A769 inserts below).
 
 ## 3. Plate — jlccnc.com (Sheet Metal)
+
+For future builds only: the v0.3 plate already ordered fits v0.4.
 
 1. **Sheet Metal → Upload** `case/STEP/plate.step`; add `case/DXF/plate.dxf` as the 2D drawing if the
    form asks for one. Process: **laser cutting only**, no bends.
@@ -136,10 +151,13 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
 
 ## Not from JLC
 
-Raspberry Pi Pico, 88 Alps SKCM / Matias switches, Alps AEK stabilisers, keycaps, 10 × M3 heat-set
-inserts, 10 × M3 × 10 socket-head screws (ISO 4762), rubber feet, a micro-USB cable.
+Shutao RP2040 USB-C Pico clone without headers (Amazon ASIN B0GXBCZZXP), 88 Alps SKCM / Matias switches, Alps AEK
+stabilisers, keycaps, 10 × M3 heat-set inserts, 10 × M3 × 10 socket-head screws (ISO 4762), rubber feet, and for the Pico:
 
-Fasteners, **ordered from McMaster-Carr** (recorded 2026-12-08):
+- 2 × M2 × 5 steel screws, head at most Ø3.8 × 2.0 mm (an ISO 4762 socket head fits), and 2 × M2 nylon nuts.
+- A USB-A to USB-C data cable. C-to-C doesn't power this Pico (see `TEST.md`). Plug body: see the checklist in `HARDWARE.md`.
+
+Case fasteners, **ordered from McMaster-Carr** (recorded 2026-12-08):
 
 - **Inserts: [94459A769](https://www.mcmaster.com/94459A769/)**, heat-set inserts for plastic, standard
   profile, brass, M3 × 0.5, **3.4 mm installed length**, max hole Ø4.0 mm. The top-frame
@@ -157,7 +175,7 @@ Fasteners, **ordered from McMaster-Carr** (recorded 2026-12-08):
     leading end, so the Ø4.0 hole guides it. The Ø8 boss keeps 1.6 mm of plastic outside the knurls. Pressed flush,
     it pushes aside about 5 mm³ of plastic; the empty 1.6 mm well beyond it holds about 20 mm³.
   - The screw is 10.0 mm under the head, with a Ø5.5 × 3.0 mm head, a 2.5 mm hex socket and a 0.5 mm tip chamfer. Its
-    head sits 1.5 mm inside the counterbore, and it has 1.9 mm of full thread in the insert.
+    head sits 4.5 mm inside the counterbore (7.5 mm deep since v0.4), and it has 1.9 mm of full thread in the insert.
   - Placed in the case, neither part touches the bottom case or the plate. The screw clears every hole.
 
 ## Sources
