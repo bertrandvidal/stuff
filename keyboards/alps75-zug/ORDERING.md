@@ -26,10 +26,10 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   and CPL byte for byte. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues, 4 cosmetic
   silkscreen warnings (see `fab/README.md`).
   If the board changes, rerun `fab/export.sh` first.
-- **Case (re-checked 2026-12-19, after turning on the top frame's sacrificial tie bars and resizing the insert coupon):** all three STLs are one watertight solid each (0 non-manifold edges):
-  top 349.96 × 169.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 349.96 × 169.17 × 12.90 mm
-  (to the boss tops; its rim is 11.10 mm tall), insert coupon 30.00 × 30.00 × 15.00 mm. Volumes: top 145.0 cm³
-  with the tie bars (107.6 cm³ once they are cut out), bottom 218.0 cm³, coupon 8.7 cm³. The "zug" engraving is 1.0 mm
+- **Case (re-checked 2026-12-20, after widening the gap around the plate and the bottom case's screw holes):** all three STLs are one watertight solid each (0 non-manifold edges):
+  top 350.96 × 170.17 × 17.50 mm (11.0 mm at the front, 17.5 mm at the back plateau), bottom 350.96 × 170.17 × 12.90 mm
+  (to the boss tops; its rim is 11.10 mm tall), insert coupon 30.00 × 30.00 × 15.00 mm. Volumes: top 147.1 cm³
+  with the tie bars (109.7 cm³ once they are cut out), bottom 220.4 cm³, coupon 8.8 cm³. The "zug" engraving is 1.0 mm
   deep, which meets JLC3DP's minimum for engraved detail (0.8 mm resin/nylon, 1.0 mm FDM).
   No wall is under 0.8 mm, the limit behind JLC3DP's "< 0.8mm wall thickness detected" upload warning: a dense ray-cast
   thickness scan of each STL and horizontal sections every 1–2 mm found none (2026-12-07; rerun on 2026-12-08 around
@@ -41,7 +41,7 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
   and the new wall is 2 mm thick everywhere, with 2 mm or more of wall around its sound openings. Nor for the tie bars and
   the coupon: the lattice is 2 mm thick and its tabs 1.2 mm, and the coupon's thinnest walls are the 2 mm around its insert holes.
   For FDM, JLC3DP recommends walls of 1.6 mm and takes 1.2 mm at least. The thinnest upright walls are the 1.2 mm tie
-  tabs, which get cut off, and the 1.3 mm upper boss walls of the bottom case. The 1.0 mm counterbore ceilings lie flat.
+  tabs, which get cut off, and the upper boss walls of the bottom case (1.2 mm since the 2026-12-20 change to Ø3.6 screw holes, 1.3 mm before). The 1.0 mm counterbore ceilings lie flat.
   After any change to `case/src/lib/case_geom.py`, rebuild with `case/src/export_stl.py` (see `case/src/README.md`).
 - **Plate:** `plate.step` is one solid, 342.963 × 162.168 × 1.200 mm, and `plate.dxf` has the same
   111 cutouts: 88 switches, 12 stabiliser slots, 10 Ø3.8 M3 holes and the BOOTSEL opening. Narrowest
@@ -72,13 +72,13 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
    minimum for PA12-CF, so don't scale or trim it. `case_top.stl` carries a lattice of sacrificial tie bars across the key
    opening, which you cut out before assembly (see `case/src/README.md`, "Hardware and assembly").
 2. **Process / material — chosen: FDM → PA12-CF** (carbon-fibre-filled nylon 12; black is the only colour).
-   | Process | Fits 350 × 169 mm? | Heat-set inserts | Surface |
+   | Process | Fits 351 × 170 mm? | Heat-set inserts | Surface |
    | --- | --- | --- | --- |
    | **FDM PA12-CF** (chosen) | yes (max 580 × 480 × 480 mm) | yes | layer lines, "slightly smoother to the touch than ABS, ASA, PLA" (JLC3DP); support marks where supports touch |
    | MJF PA12 (alternative) | yes (max 370 × 276 mm) | yes, melt in well | fine grain, no support marks |
    | FDM ABS (fallback) | yes (max 580 × 480 mm) | yes | visible layer lines; warps more and is less stiff than PA12-CF |
    | SLA resin | yes (max 780 × 780 mm) | **no** — resin doesn't melt; they'd have to be glued in | smoothest |
-   | SLS nylon | **no** — max 350 × 350 mm, 0.04 mm margin | — | — |
+   | SLS nylon | **no** — max 350 × 350 mm | — | — |
 
    PA12-CF is over twice as stiff as ABS (flexural modulus 3532 against 1530 MPa); its heat deflection
    temperature is 105 °C.
@@ -113,18 +113,18 @@ The PCB's copper, outline and drills, and the rest of the plate, are unchanged f
 ## Risks to decide on before paying
 
 - **Printed-case tolerance vs the metal plate.** JLC3DP quotes ± 0.3 mm within 100 mm and ± 0.4 % above for FDM:
-  up to ± 1.4 mm over the case's 344 mm inner width. Typical prints do better than the quoted limit, but it
+  up to ± 1.4 mm over the case's 345 mm inner width. Typical prints do better than the quoted limit, but it
   isn't guaranteed.
-  - **Screw holes.** The plate's Ø3.8 holes leave 0.4 mm of play per side around an M3 screw, so they
-    absorb about 0.8 mm (0.24 %) of error in the boss spacing across the 335 mm between the end holes.
-    If a screw doesn't drop in, don't force it (that strains the nylon bosses and the inserts): open the
-    hole up with a step drill and cutting oil, or file it into a short slot along X.
-    The bottom case's own Ø3.4 screw holes can be tight too: JLC3DP quotes ± 0.4 mm on FDM holes, and they generally
-    come out small. If a screw binds there, run a 3.4 mm drill through by hand. The same goes for the Ø4.0 insert
-    holes, with a 4.0 mm drill; try the insert coupon first.
-  - **Side clearance (open).** The plate has only 0.5 mm to the wall on each side, which is also JLC3DP's minimum
-    clearance between FDM parts that go together, so there is nothing to spare. That is `PLATE_GAP` in
-    `case/src/lib/case_geom.py`, a case-only setting, so it can still be widened before ordering the case.
+  - **Screw holes.** The inserts in the top frame set where the screws are. The plate's Ø3.8 holes leave 0.4 mm of play per
+    side around an M3 screw, so they absorb about 0.8 mm (0.24 %) of error in the spacing across the 335 mm between the end
+    holes. Beyond that, the end inserts have to be set where the plate's holes are, so check before pressing any in: see
+    "If the holes don't line up" in `case/src/README.md`. Don't force a screw, and don't drill the plate once the switches
+    are soldered.
+    The bottom case's own holes are Ø3.6 (Ø3.4 until 2026-12-20), because JLC3DP quotes ± 0.4 mm on FDM holes and they
+    generally come out small. If a screw still binds there, open the hole up by hand, to Ø4.0 at most. The Ø4.0 insert holes
+    can be tight too: use a 4.0 mm drill, and try the insert coupon first.
+  - **Side clearance.** The plate has 1.0 mm to the wall on each side (0.5 until 2026-12-20; `PLATE_GAP` in
+    `case/src/lib/case_geom.py`). The worst case takes 0.69 mm of it, so the plate still drops in.
 - **Warping.** JLC3DP's engineering review (2026-12-09, repeated on 2026-12-16 after the ribs) flags both shells as at high risk of deformation
   and warping: they are long, flat and frame-like. The stiffening ribs (see `case/src/README.md`) reduce the
   effect, but the flag comes from the size of the parts and won't go away. Both reviews predate the choice of FDM

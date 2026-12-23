@@ -82,7 +82,10 @@ PANEL_BOTTOM_Z = CASE_TOP_Z - TOP_PANEL_T                 # 9.5 (5 mm air gap ab
 
 # ---- Plan view (XY) -------------------------------------------------------------
 WALL_T = 3.0
-PLATE_GAP = 0.5           # plate edge to inner wall, each side
+# Plate edge to inner wall, each side. JLC3DP quotes +-0.4 % on long FDM parts: up to +-0.69 mm per side
+# over the 345 mm inner width, so the plate still drops in at the worst of it. The walls don't locate the
+# plate, the screws do, and this gap does nothing for them (see M3_CLEAR_D).
+PLATE_GAP = 1.0
 PCX, PCY, PW, PD, PR = refs.PLATE_OUTLINE
 INNER_W, INNER_D, INNER_R = PW + 2 * PLATE_GAP, PD + 2 * PLATE_GAP, PR + PLATE_GAP
 OUTER_W, OUTER_D, OUTER_R = INNER_W + 2 * WALL_T, INNER_D + 2 * WALL_T, INNER_R + WALL_T
@@ -105,13 +108,17 @@ PLATEAU_Z = PLATE_TOP_Z + PLATEAU_ABOVE_PLATE             # 19.0
 RAMP_BEND_R = 20.0        # rounds the two bends of the profile (~1.7 mm either side of each)
 
 # ---- Fasteners --------------------------------------------------------------------
-M3_CLEAR_D = 3.4
+# The inserts in the top frame set where the screws are. The bottom case's holes take the mismatch between
+# the two prints; 3.6 is the most the upper boss allows (BOTTOM_BOSS_UPPER_D): it leaves 1.2 mm of wall,
+# JLC3DP's FDM minimum. The plate's 3.8 holes are fixed: if the frame prints more than ~0.24 % off, the end
+# inserts have to be set where the plate's holes are (case/src/README.md, "If the holes don't line up").
+M3_CLEAR_D = 3.6
 M3_HEAD_CBORE_D = 6.5     # ISO 4762 M3 head is 5.5 mm
 INSERT_HOLE_D = 4.0       # McMaster 94459A769 M3 heat-set insert, 3.4 mm installed length: max hole 4.0
 INSERT_HOLE_DEPTH = 5.0   # from the plate top; the insert fills z 4.5-7.9, the rest takes the displaced melt
 TOP_BOSS_D = 8.0
 BOTTOM_BOSS_UPPER_D = 6.0 # must stay 0.5 mm clear of the PCB edge (holes sit 3.5 mm outside it)
-BOTTOM_BOSS_LOWER_D = 10.0
+BOTTOM_BOSS_LOWER_D = 11.0 # must run into the wall: where it only touches it, the kernel loses the whole tray
 BOTTOM_BOSS_STEP_Z = PCB_BOTTOM_Z - 0.5                   # -2.1: wide section stays 0.5 mm under the PCB bottom
 # Screw head seat. The counterbore is wider than the upper boss, so a ring of its ceiling lies right
 # under the boss's step: that ring is only BOTTOM_BOSS_STEP_Z - CBORE_TOP_Z thick. That's why the seat
@@ -148,7 +155,7 @@ SOUND_PORT_R = 2.0              # corner radius of the openings (<= half their h
 # case centre. Diagonal ribs resist twist, which ribs along X or Y barely do: in a voxel FE of the tray,
 # +2 mm of wall height alone gave twist x1.39 / bow x1.57 over the old tray, and this lattice on top
 # x1.49 / x1.64, with the floor's middle x1.20 stiffer.
-FLOOR_RIB_PITCH = 38.0   # leaves every rib either well into a boss or >= 6 mm clear of it (no slivers)
+FLOOR_RIB_PITCH = 38.0   # leaves every rib either well into a boss or >= 5.5 mm clear of it (no slivers)
 FLOOR_RIB_ANGLE = 45.0
 # There are no tall ribs on the inside of the bottom case's back wall: a voxel FE (2026-12-16) found
 # that 5 floor-to-rim ribs there changed twist and bow by < 1 % and warp proxies by < 6 %; they only
@@ -509,6 +516,7 @@ def _round_notches(face, radius):
 
 
 def make_bottom_case():
+    assert BOTTOM_BOSS_LOWER_D / 2 > HOLE_TO_WALL + 0.1, "the lower bosses only touch the wall, or miss it"
     case = _slab(OUTER_W, OUTER_D, OUTER_R, CASE_BOTTOM_Z, SPLIT_Z)
     case -= _slab(INNER_W, INNER_D, INNER_R, FLOOR_TOP_Z, SPLIT_Z + 1)
     # before the bosses and ribs, which would break the corner into pieces; they merge over it
@@ -564,7 +572,7 @@ COUPON_SIZE = 30.0        # square in plan
 COUPON_H = 15.0           # from the rim (SPLIT_Z) up; the panel takes whatever the frame's edge doesn't
 COUPON_PITCH = 15.0       # bosses along each wall
 COUPON_PER_WALL = 2
-HOLE_TO_WALL = min(x - INNER_X0 for x, _, _ in refs.PLATE_HOLES)   # 4.5, as in the case
+HOLE_TO_WALL = min(x - INNER_X0 for x, _, _ in refs.PLATE_HOLES)   # 5.0, as in the case
 assert COUPON_PITCH * COUPON_PER_WALL <= COUPON_SIZE, "the coupon's bosses run past its open ends"
 assert COUPON_SIZE / 2 - WALL_T - HOLE_TO_WALL > TOP_BOSS_D / 2 + MIN_WALL, "the coupon's facing bosses meet"
 assert SPLIT_Z + COUPON_H >= CASE_TOP_Z, "the coupon's panel is thinner than the top frame's"

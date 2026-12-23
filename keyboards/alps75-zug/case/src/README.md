@@ -1,7 +1,7 @@
 # alps75-zug case — model catalog
 
 Top-mount (sandwich) case for the alps75-zug PCB and `plate-88keys.jscad`, to be printed
-by JLC3DP in FDM PA12-CF (carbon-fibre-filled nylon 12, black). Each part is one piece, ~350 x 169 mm. The choice
+by JLC3DP in FDM PA12-CF (carbon-fibre-filled nylon 12, black). Each part is one piece, ~351 x 170 mm. The choice
 of process and the order note are in `ORDERING.md`, section 2.
 
 | Model | Output | What it is |
@@ -38,7 +38,7 @@ angle tolerance, and print services flag that as a non-watertight mesh. build123
 tessellates the same solids closed, so the fab STLs are written from there. All four are verified
 watertight, with outward normals, no degenerate triangles, and mesh volumes within 0.02% of the
 solids they come from. Those are the STEP solids, except for the top frame, which has no STEP of its own:
-`case_top.stl` has the sacrificial tie bars (145.0 cm³) and the frame in `assembly.step` doesn't (107.6 cm³). Re-run `export_stl.py`
+`case_top.stl` has the sacrificial tie bars (147.1 cm³) and the frame in `assembly.step` doesn't (109.7 cm³). Re-run `export_stl.py`
 after any change to `lib/case_geom.py` -- it has no freshness gate, it always rebuilds.
 
 `STL/plate.stl` is there to 3D-print a throwaway test plate (check the switches clip and the
@@ -80,7 +80,7 @@ to the plate, the screws pull out overall bow and twist. The ribs stiffen what t
   panel meets the walls (`PANEL_INNER_FILLET`): along the front, up both side rails with the ramp, and along the back.
 - **Bottom case:** a criss-cross of 2 × 2 mm ribs at ±45°, 38 mm apart, from wall to wall. The floor sits
   2 mm lower, so the PCB keeps 3 mm of air above the ribs and the ribs can run anywhere under it. A 38 mm
-  pitch leaves every rib either well into a boss or at least 6 mm clear of it. A 2.5 mm rounded fill runs all
+  pitch leaves every rib either well into a boss or at least 5.5 mm clear of it. A 2.5 mm rounded fill runs all
   round the inside corner where the floor meets the walls (`FLOOR_INNER_FILLET`), up to z −4.1.
   There are no tall ribs on the inside of the back wall any more: a voxel FE comparison (2026-12-16) found
   that the 5 floor-to-rim ribs that stood there changed twist and lengthwise bow by under 1 % and the warp
@@ -158,9 +158,11 @@ the bed, so the frame may still spring back some when the lattice is cut out. Ho
      conduct. Clean the frame before going on.
    - Don't sand the visible faces: they turn fuzzy and grey.
 2. Solder switches to the plate + PCB as usual.
-3. Lay the top frame face-down on a towel, keycaps off, and drop the plate + PCB into it switches-first, with
-   the Pico's USB connector at the frame's USB opening. The plate sits in the frame's pocket on the 10 boss faces.
-4. Lower the bottom case onto it and drive the screws through the bottom case and the plate into the inserts.
+3. **Check the holes before pressing any insert in** (see "If the holes don't line up"). Lay the top frame face-down on a
+   towel, keycaps off, and drop the plate + PCB into it switches-first, with the Pico's USB connector at the frame's USB
+   opening. The plate sits in the frame's pocket on the 10 boss faces. Centre it, so any error is split between both ends.
+4. Take the plate + PCB out, press the inserts in, then put it back.
+5. Lower the bottom case onto it and drive the screws through the bottom case and the plate into the inserts.
    The plate is clamped between the two sets of bosses and the shells close on the seam below it.
 
 The bezel has no BOOTSEL hole: flash via the firmware's bootloader keycode (e.g. QMK `QK_BOOT` or Bootmagic).
@@ -169,3 +171,21 @@ If the Pico is ever unresponsive, open the case and press BOOTSEL through the pl
 The engraving uses macOS's system Arial Black (`/System/Library/Fonts/Supplemental/Arial Black.ttf`,
 `ENGRAVE_FONT` in `lib/case_geom.py`). It is not in the repo because it can't be redistributed;
 point `ENGRAVE_FONT` at a local copy to build on another machine.
+
+### If the holes don't line up
+
+The inserts set where the screws are, so the spacing of the top frame's holes has to match the plate's. JLC3DP quotes
+±0.4 % on long FDM parts: up to 0.74 mm at the corner holes with the plate centred. The plate's Ø3.8 holes take 0.4 mm,
+i.e. ~0.24 %. The 1 mm gap between plate and walls (`PLATE_GAP`) lets the plate drop in, but does nothing for the holes.
+
+Correct the plastic, not the plate: once the switches are soldered, drilling it would drop steel chips on the PCB.
+
+- **Top frame.** With the plate in and centred, look through its Ø3.8 holes at the Ø4.0 insert holes. A crescent of boss face
+  up to 0.3 mm wide is within the play. If it is wider, mark the centre of the plate's hole on the boss, take the
+  plate out, file the insert hole towards the mark and press the insert in there. At the worst case it
+  moves 0.34 mm, which leaves 1.3 mm of boss around the knurls.
+- **Bottom case.** Its Ø3.6 holes take 0.3 mm. If a screw binds, open that hole up to at most Ø4.0.
+- **Bosses beside the PCB.** The two middle bosses on the left and right (y −34.2) have 0.5 mm to the PCB's edge, which is
+  gone if the case prints 0.3 % small. If one touches, shave the boss, not the PCB.
+
+Do all of this away from the electronics: carbon-fibre dust can conduct.
