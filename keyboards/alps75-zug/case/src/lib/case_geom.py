@@ -220,7 +220,7 @@ FLOOR_INNER_FILLET = 2.5  # bottom case: floor top to wall; up the wall to -5.1,
 # bottom case only: it ends 1.95 mm under the seam. Its lower edge is 0.35 mm below the floor's top surface,
 # and so is the plug's (0.1 mm), so the cut runs on into the floor until past the receptacle's mouth.
 USB_CENTER_Z = PCB_BOTTOM_Z - PICO_T - PICO_USB_H / 2     # -4.2
-USB_CUT_W, USB_CUT_H, USB_CUT_R = 13.0, 7.5, 0.5          # z -7.95 to -0.45; a larger radius would touch a square-cornered plug
+USB_CUT_W, USB_CUT_H, USB_CUT_R = 13.0, 7.5, 0.5          # z -7.95 to -0.45; above 1.25 a square-cornered plug would touch
 USB_CUT_X1 = refs.PICO_CENTER[0] - 25.0                   # -11.08, 2 mm past the receptacle's mouth
 assert USB_CENTER_Z - USB_CUT_H / 2 - CASE_BOTTOM_Z >= 2.5, "too little of the case left below the USB opening"
 
